@@ -6,6 +6,7 @@
 | `index.html` | Sayfanın iskeleti (açınca site bu dosyadan başlar) |
 | `js/data.js` | **Her şey burada:** yazılar, oyuncular, renkler, yapılar, kurallar, hikâye, Discord linki |
 | `js/builds-3d.js` | 3D yapıların blok listeleri |
+| `3d-builder.html` | Kendi 3D dönen yapı modelini görsel olarak oluşturma aracı |
 | `js/main.js` | Çalışan kod (dokunma) |
 | `css/style.css` | Tasarım, renkler, yeşil arka plan |
 | `images/skins/` | Oyuncu skin dosyaları |

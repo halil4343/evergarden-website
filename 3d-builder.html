@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Evergarden 3D Yapı Oluşturucu</title>
+    <style>
+        *{box-sizing:border-box}
+        body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#13261a;color:#e8f3e2;display:grid;grid-template-columns:360px 1fr;height:100vh;overflow:hidden}
+        aside{padding:16px;background:#173323;border-right:1px solid rgba(255,255,255,.12);overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+        h1{font-size:1.1rem;margin:0;color:#6fd08c}
+        p.sub{margin:0;font-size:.82rem;color:#9bb5a1}
+        .row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+        label{display:flex;flex-direction:column;gap:4px;font-size:.75rem;color:#9bb5a1}
+        input[type=number],input[type=text]{width:100%;padding:6px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:#0f2217;color:#fff;font-size:.85rem}
+        .pal{display:flex;flex-wrap:wrap;gap:6px}
+        .sw{width:26px;height:26px;border-radius:6px;border:2px solid rgba(255,255,255,.25);cursor:pointer}
+        .sw.on{border-color:#f0c15a;transform:scale(1.12)}
+        button{padding:9px 12px;border-radius:10px;border:2px solid #0b1610;background:#f0c15a;color:#1b2b1e;font-weight:800;cursor:pointer}
+        button.sec{background:#234933;color:#e8f3e2;border-color:rgba(255,255,255,.2)}
+        button.del{background:#d9534f;color:#fff;padding:4px 8px;font-size:.75rem}
+        .list{display:flex;flex-direction:column;gap:6px;max-height:200px;overflow-y:auto}
+        .item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:8px;background:#0f2217;font-size:.78rem;font-family:monospace}
+        .dot{width:14px;height:14px;border-radius:4px;flex:none;border:1px solid rgba(255,255,255,.3)}
+        textarea{width:100%;height:110px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:#0b1810;color:#c9e6a0;padding:8px;font-family:monospace;font-size:.76rem;resize:vertical}
+        main{position:relative}
+        canvas{display:block;width:100%;height:100%;cursor:grab}
+        .hint{position:absolute;bottom:14px;left:14px;background:rgba(15,34,23,.82);padding:8px 12px;border-radius:10px;font-size:.8rem;color:#c9e6a0;pointer-events:none}
+        @media(max-width:800px){body{grid-template-columns:1fr;grid-template-rows:1fr 380px}aside{order:2}}
+    </style>
+</head>
+<body>
+    <aside>
+        <h1>🧱 3D Yapı Oluşturucu</h1>
+        <p class="sub">Kutular ekle, canlı döndür, kodu kopyalayıp <code>js/builds-3d.js</code> sonuna (<code>];</code> öncesine) yapıştır.</p>
+        <div class="row">
+            <label>X (sağ/sol)<input id="bx" type="number" step="0.5" value="0"></label>
+            <label>Y (taban)<input id="by" type="number" step="0.5" value="0"></label>
+            <label>Z (ön/arka)<input id="bz" type="number" step="0.5" value="0"></label>
+            <label>Genişlik (W)<input id="bw" type="number" step="0.5" min="0.2" value="8"></label>
+            <label>Yükseklik (H)<input id="bh" type="number" step="0.5" min="0.2" value="5"></label>
+            <label>Derinlik (D)<input id="bd" type="number" step="0.5" min="0.2" value="6"></label>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+            <label style="flex:1">Renk (Hex)<input id="bc" type="text" value="#a9794a"></label>
+            <input id="bcp" type="color" value="#a9794a" style="width:42px;height:34px;margin-top:14px;border:none;background:none;cursor:pointer">
+        </div>
+        <div class="pal" id="pal"></div>
+        <div style="display:flex;gap:8px">
+            <button id="add" style="flex:1">+ Kutu Ekle</button>
+            <button id="spin" class="sec">⏸ Döndür</button>
+            <button id="clr" class="sec">Temizle</button>
+        </div>
+        <div class="list" id="list"></div>
+        <textarea id="out" readonly></textarea>
+        <button id="copy">📋 Kodu Kopyala</button>
+    </aside>
+    <main>
+        <canvas id="c"></canvas>
+        <div class="hint">Sürükle: Döndür · Kaydır: Yakınlaş/Uzaklaş · Platform: 34×34 blok</div>
+    </main>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        const COLORS = [
+            ['Taş', '#8d8d8d'], ['Kırıktaş', '#7d7d7d'], ['Meşe', '#a9794a'], ['Ladin', '#6b4a2b'],
+            ['Çimen', '#62b04e'], ['Kum', '#e3cf8f'], ['Su', '#3f76e4'], ['Cam', '#7be0ff'],
+            ['Tuğla', '#a14a3a'], ['Kuvars', '#e8e0d0'], ['Netherrack', '#7a2f2f'], ['Obsidyen', '#1a1030'],
+            ['Fener/Altın', '#f5b841'], ['Arduvaz', '#3e465c']
+        ];
+        let boxes = [[0, 0, 0, 10, 5, 8, '#c79a63'], [0, 5, 0, 12, 2, 10, '#7a3b2a'], [0, 0, 4.1, 2, 3, .2, '#4a3520']];
+        let autoSpin = true;
+
+        const $ = id => document.getElementById(id);
+        const pal = $('pal');
+        COLORS.forEach(([n, h]) => {
+            const b = document.createElement('button');
+            b.type = 'button'; b.className = 'sw'; b.title = n; b.style.background = h;
+            b.onclick = () => { $('bc').value = h; $('bcp').value = h; };
+            pal.append(b);
+        });
+        $('bcp').oninput = e => $('bc').value = e.target.value;
+        $('bc').oninput = e => { if (/^#[0-9a-f]{6}$/i.test(e.target.value)) $('bcp').value = e.target.value; };
+
+        const canvas = $('c');
+        const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        r.setPixelRatio(Math.min(devicePixelRatio, 2));
+        const sc = new THREE.Scene();
+        sc.add(new THREE.AmbientLight(0xffffff, .8));
+        const dl = new THREE.DirectionalLight(0xffffff, .75); dl.position.set(30, 60, 50); sc.add(dl);
+        const cam = new THREE.PerspectiveCamera(34, 1, 1, 500);
+        let dist = 95, rotY = .6, rotX = .25, drag = false, lx = 0, ly = 0;
+        const root = new THREE.Group(); sc.add(root);
+        const mt = {}; const mat = c => mt[c] || (mt[c] = new THREE.MeshLambertMaterial({ color: c }));
+        const base = new THREE.Mesh(new THREE.BoxGeometry(34, 4, 34), ['#7b5b3d', '#7b5b3d', '#62b04e', '#7b5b3d', '#7b5b3d', '#7b5b3d'].map(mat));
+        base.position.y = -2; root.add(base);
+        const grp = new THREE.Group(); root.add(grp);
+
+        function sync() {
+            while (grp.children.length) grp.remove(grp.children[0]);
+            boxes.forEach(([x, y, z, w, h, d, c]) => {
+                const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(c));
+                m.position.set(x, y + h / 2, z); grp.add(m);
+            });
+            const list = $('list'); list.innerHTML = '';
+            boxes.forEach((b, i) => {
+                const row = document.createElement('div'); row.className = 'item';
+                row.innerHTML = `<span class="dot" style="background:${b[6]}"></span><span style="flex:1">[${b.slice(0, 6).join(', ')}]</span>`;
+                const del = document.createElement('button'); del.className = 'del'; del.textContent = 'Sil';
+                del.onclick = () => { boxes.splice(i, 1); sync(); };
+                row.append(del); list.append(row);
+            });
+            $('out').value = '[\n' + boxes.map(b => `   [${b[0]}, ${b[1]}, ${b[2]}, ${b[3]}, ${b[4]}, ${b[5]}, '${b[6]}']`).join(',\n') + '\n]';
+        }
+        sync();
+
+        $('add').onclick = () => {
+            boxes.push([+$('bx').value, +$('by').value, +$('bz').value, +$('bw').value, +$('bh').value, +$('bd').value, $('bc').value.trim() || '#8d8d8d']);
+            sync();
+        };
+        $('clr').onclick = () => { boxes = []; sync(); };
+        $('spin').onclick = () => { autoSpin = !autoSpin; $('spin').textContent = autoSpin ? '⏸ Durdur' : '▶ Döndür'; };
+        $('copy').onclick = () => { navigator.clipboard.writeText($('out').value); $('copy').textContent = '✅ Kopyalandı!'; setTimeout(() => $('copy').textContent = '📋 Kodu Kopyala', 1500); };
+
+        canvas.onpointerdown = e => { drag = true; lx = e.clientX; ly = e.clientY; canvas.setPointerCapture(e.pointerId); };
+        canvas.onpointermove = e => { if (!drag) return; rotY += (e.clientX - lx) * .01; rotX = Math.max(-.3, Math.min(1.1, rotX + (e.clientY - ly) * .008)); lx = e.clientX; ly = e.clientY; };
+        canvas.onpointerup = canvas.onpointercancel = () => drag = false;
+        canvas.onwheel = e => { e.preventDefault(); dist = Math.max(40, Math.min(180, dist + e.deltaY * .08)); };
+
+        function resize() { const b = canvas.parentElement.getBoundingClientRect(); r.setSize(b.width, b.height, false); cam.aspect = b.width / b.height; cam.updateProjectionMatrix(); }
+        addEventListener('resize', resize); resize();
+        (function loop() {
+            requestAnimationFrame(loop);
+            if (autoSpin && !drag) rotY += .006;
+            root.rotation.y = rotY;
+            cam.position.set(0, 12 + Math.sin(rotX) * dist * .45, Math.cos(rotX) * dist);
+            cam.lookAt(0, 10, 0);
+            r.render(sc, cam);
+        })();
+    </script>
+</body>
+</html>

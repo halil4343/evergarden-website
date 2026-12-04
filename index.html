@@ -1,53 +1,111 @@
 <!DOCTYPE html>
 <html lang="tr">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Evergarden SMP</title>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Evergarden SMP</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&family=Press+Start+2P&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="lib/ol.css">
+    <link rel="stylesheet" href="lib/ol-contextmenu.css">
+    <link rel="stylesheet" href="lib/toastify-js.min.css">
+    <link rel="stylesheet" href="css/style.css">
 </head>
+
 <body>
-<canvas id="gl"></canvas>
-<header><a class="logo px" href="#top">🌱 <span data-k="siteName"></span></a>
-<nav><a href="#members" data-k="navCrew"></a><a href="#builds" data-k="navBuilds"></a><a href="#map" data-k="navMap"></a><a href="#discord" data-k="navDiscord"></a><button class="sm" id="tg" aria-label="Açık veya koyu tema">🌓</button></nav><div id="bar"></div></header>
-<main id="top">
+    <canvas id="gl"></canvas>
+    <header><a class="logo px" href="#top">🌱 <span data-k="siteName"></span></a>
+        <nav><a href="#members" data-k="navCrew"></a><a href="#builds" data-k="navBuilds"></a><a href="#map"
+                data-k="navMap"></a><a href="#discord" data-k="navDiscord"></a><button class="sm" id="tg"
+                aria-label="Açık veya koyu tema">🌓</button></nav>
+        <div id="bar"></div>
+    </header>
+    <main id="top">
 
-<section class="hero" id="hero"><i class="sun"></i><i class="cl" style="top:15%"></i><i class="cl" style="top:36%;animation-delay:-32s"></i>
-<div class="hc"><h1 data-k="heroTitle"></h1><p class="lead" data-k="heroLead"></p>
-<a class="btn dc" data-dc data-k="heroBtn" href="#"></a><p class="note" data-k="heroNote"></p></div></section>
+        <section class="hero" id="hero"><i class="sun"></i><i class="cl" style="top:15%"></i><i class="cl"
+                style="top:36%;animation-delay:-32s"></i>
+            <div class="hc">
+                <h1 data-k="heroTitle"></h1>
+                <p class="lead" data-k="heroLead"></p>
+                <a class="btn dc" data-dc data-k="heroBtn" href="#"></a>
+                <p class="note" data-k="heroNote"></p>
+            </div>
+        </section>
 
-<section class="sec" id="about"><h2 class="rv" data-k="aboutTitle"></h2><p class="sub rv" data-k="aboutText"></p><div class="stats" id="stats"></div></section>
+        <section class="sec" id="about">
+            <h2 class="rv" data-k="aboutTitle"></h2>
+            <p class="sub rv" data-k="aboutText"></p>
+            <div class="stats" id="stats"></div>
+        </section>
 
-<section class="sec" id="members" style="padding-bottom:40px"><h2 class="rv" data-k="crewTitle"></h2><p class="sub rv" data-k="crewSub"></p></section>
-<div id="crew"></div>
+        <section class="sec" id="members" style="padding-bottom:40px">
+            <h2 class="rv" data-k="crewTitle"></h2>
+            <p class="sub rv" data-k="crewSub"></p>
+        </section>
+        <div id="crew"></div>
 
-<section class="sec" id="builds"><h2 class="rv" data-k="buildsTitle"></h2><p class="sub rv" data-k="buildsSub"></p><div class="bgrid" id="bgrid"></div></section>
+        <section class="sec" id="builds">
+            <h2 class="rv" data-k="buildsTitle"></h2>
+            <p class="sub rv" data-k="buildsSub"></p>
+            <div class="bgrid" id="bgrid"></div>
+        </section>
 
-<section class="sec" id="map"><h2 class="rv" data-k="mapTitle"></h2><p class="sub rv" data-k="mapSub"></p>
-<div class="map rv">
-<svg viewBox="0 0 640 420" role="img" aria-label="Evergarden SMP dünya haritası">
-<defs><filter id="w" x="-8%" y="-8%" width="116%" height="116%"><feTurbulence baseFrequency=".02" numOctaves="3" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="44" xChannelSelector="R" yChannelSelector="G"/></filter>
-<pattern id="gr" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#fff" stroke-opacity=".14"/></pattern></defs>
-<rect width="640" height="420" style="fill:var(--sea)"/>
-<g id="land" filter="url(#w)"><ellipse cx="320" cy="215" rx="250" ry="150" style="fill:var(--land)"/><ellipse cx="200" cy="170" rx="80" ry="55" style="fill:var(--forest)"/><ellipse cx="470" cy="275" rx="70" ry="45" style="fill:var(--sand)"/><ellipse cx="455" cy="150" rx="60" ry="40" style="fill:var(--snow)"/><ellipse cx="300" cy="262" rx="52" ry="36" style="fill:var(--cherry)"/></g>
-<image id="mapimg" width="640" height="420" preserveAspectRatio="xMidYMid slice"/>
-<rect width="640" height="420" fill="url(#gr)"/>
-<g id="lbl"></g><g id="pins"></g></svg>
-<div class="card"><div id="pd"></div><div id="pl"></div></div></div></section>
+        <section class="sec" id="map">
+            <h2 class="rv" data-k="mapTitle"></h2>
+            <p class="sub rv" data-k="mapSub"></p>
+            <div class="map rv">
+                <div class="map-box">
+                    <div id="worldmap" role="region" aria-label="Evergarden SMP interaktif dünya haritası"></div>
+                    <div class="map-tools">
+                        <button type="button" class="sm" id="map-center">🎯 Merkeze Dön</button>
+                        <a class="sm" href="maps.html" target="_blank" rel="noopener">⛶ Tam Ekran</a>
+                    </div>
+                </div>
+                <div class="card">
+                    <div id="pd"></div>
+                    <div id="pl"></div>
+                </div>
+            </div>
+        </section>
 
-<section class="sec" id="story"><h2 class="rv" data-k="storyTitle"></h2><p class="sub rv" data-k="storySub"></p><div class="tl" id="tl"></div></section>
+        <section class="sec" id="story">
+            <h2 class="rv" data-k="storyTitle"></h2>
+            <p class="sub rv" data-k="storySub"></p>
+            <div class="tl" id="tl"></div>
+        </section>
 
-<section class="sec" id="rules"><h2 class="rv" data-k="rulesTitle"></h2><p class="sub rv" data-k="rulesSub"></p><div class="rules" id="rg"></div></section>
+        <section class="sec" id="rules">
+            <h2 class="rv" data-k="rulesTitle"></h2>
+            <p class="sub rv" data-k="rulesSub"></p>
+            <div class="rules" id="rg"></div>
+        </section>
 
-<section id="discord"><div class="dcw"><div class="rv"><h2 data-k="dcTitle"></h2><p data-k="dcText"></p><a class="btn dc" data-dc data-k="dcBtn" href="#"></a></div>
-<div class="chat rv" id="chat"></div></div></section>
-</main>
-<footer data-k="footer"></footer>
+        <section id="discord">
+            <div class="dcw">
+                <div class="rv">
+                    <h2 data-k="dcTitle"></h2>
+                    <p data-k="dcText"></p><a class="btn dc" data-dc data-k="dcBtn" href="#"></a>
+                </div>
+                <div class="chat rv" id="chat"></div>
+            </div>
+        </section>
+    </main>
+    <footer data-k="footer"></footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="js/data.js"></script>
-<script src="js/builds-3d.js"></script>
-<script src="js/main.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
+    <script src="lib/ol.js"></script>
+    <script src="lib/ol-contextmenu.iife.js"></script>
+    <script src="lib/toastify-js.js"></script>
+    <script src="unmined.map.properties.js"></script>
+    <script src="unmined.map.regions.js"></script>
+    <script src="unmined.map.players.js"></script>
+    <script src="custom.markers.js"></script>
+    <script src="unmined.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/builds-3d.js"></script>
+    <script src="js/main.js"></script>
 </body>
+
 </html>

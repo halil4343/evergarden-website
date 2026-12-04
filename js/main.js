@@ -1,6 +1,6 @@
 /* Evergarden SMP ana kod. İçeriği değiştirmek için js/data.js dosyasını düzenle. */
 (()=>{
-const $=s=>document.querySelector(s),RM=matchMedia('(prefers-reduced-motion: reduce)').matches,M=MEMBERS,NS='http://www.w3.org/2000/svg';
+const $=s=>document.querySelector(s),RM=matchMedia('(prefers-reduced-motion: reduce)').matches,M=MEMBERS;
 document.title=SITE.siteTitle;
 document.querySelectorAll('[data-k]').forEach(e=>e.innerHTML=SITE[e.dataset.k]);
 document.querySelectorAll('[data-dc]').forEach(a=>{a.href=SITE.discord;a.target='_blank';a.rel='noopener'});
@@ -33,10 +33,11 @@ const lb=(x,y,w,h,d,u,v,my)=>{const q=new THREE.Group(),b=part(w,h,d,u,v,B);q.po
 const head=lb(0,24,8,8,8,0,0,4),hat=part(8,8,8,32,0,O,1.12);hat.position.y=4;head.add(hat);lb(0,18,8,12,4,16,16,0);
 const rA=lb(-6,24,4,12,4,40,16,-6),lA=lb(6,24,4,12,4,32,48,-6),rL=lb(-2,12,4,12,4,0,16,-6),lL=lb(2,12,4,12,4,16,48,-6);
 return(t,it)=>{const w=it.wv>t,s=Math.sin(t*2)*.07;rA.rotation.x=-s;lA.rotation.x=s;rL.rotation.x=s;lL.rotation.x=-s;rA.rotation.z=w?-2.5-Math.sin(t*9)*.35:0;head.rotation.y=Math.sin(t*1.3)*.3;P.position.y=w?Math.abs(Math.sin(t*9))*.8:0}};
-function reg(el,mk,o){if(!ok){el.innerHTML='<p class="hint">3D needs WebGL. Try another browser.</p>';return}
-const sc=scn(),g=new THREE.Group();sc.add(g);const it={el,g,sc,o,rot:.6,dr:false,lx:0,t:0,wv:0,card:el.closest('.rv')||el};it.upd=mk(g);
-el.onpointerdown=e=>{it.dr=true;it.lx=e.clientX;el.setPointerCapture(e.pointerId)};el.onpointermove=e=>{if(it.dr){it.rot+=(e.clientX-it.lx)*.012;it.lx=e.clientX}};
-el.onpointerup=el.onpointercancel=()=>it.dr=false;el.onclick=()=>it.wv=it.t+2;items.push(it)}
+function reg(el,mk,o){if(!ok){el.innerHTML='<p class="hint">3D needs WebGL. Try another browser.</p>';return null}
+const sc=scn(),g=new THREE.Group();sc.add(g);const it={el,g,sc,o,rot:.6,dr:false,lx:0,t:0,wv:0,skip:false,card:el.closest('.rv')||el};it.upd=mk(g);
+el.onpointerdown=e=>{if(it.skip||e.target.closest('.stg-tog'))return;it.dr=true;it.lx=e.clientX;el.setPointerCapture(e.pointerId)};
+el.onpointermove=e=>{if(it.dr){it.rot+=(e.clientX-it.lx)*.012;it.lx=e.clientX}};
+el.onpointerup=el.onpointercancel=()=>it.dr=false;el.onclick=e=>{if(!it.skip&&!e.target.closest('.stg-tog'))it.wv=it.t+2};items.push(it);return it}
 
 const V=BUILD_MODELS.map(L=>g=>bs(g)(L));
 
@@ -45,24 +46,97 @@ STATS.forEach(([n,s,l],i)=>{const d=document.createElement('div');d.className='c
 
 /* Oyuncu bölümleri */
 M.forEach((m,i)=>{const b=document.createElement('section');b.className='band'+(i%2?' alt':'');b.style.cssText=`--mc:${m.color};--fg:${m.fg}`;
-b.innerHTML=`<div class="in2 rv"><div class="stg"></div><div class="tx"><span class="ti">${m.title}</span><h3>${m.name}</h3><p class="rl">${m.role}</p><p>${m.bio}</p><p class="sl">${SITE.skillsLabel}</p><div class="tiles">${m.skills.map(([e,t,d])=>`<div class="tile"><span>${e}</span><div><b>${t}</b><p>${d}</p></div></div>`).join('')}<div class="tile wk"><span>⚠️</span><div><b>${SITE.weakLabel}</b><p>${m.weak}</p></div></div></div><div class="meta"><div>${SITE.favLabel}<b>${m.fav}</b></div><div>${SITE.sinceLabel}<b>${m.since}</b></div></div><blockquote>“${m.quote}”</blockquote></div></div>`;
+const yt=m.yt?`<a class="yt-card" href="${m.yt.url}" target="_blank" rel="noopener"><span class="yt-ico" aria-hidden="true">▶</span><div class="yt-tx"><small>${SITE.ytLabel}</small><b>${m.yt.name}</b><span>${m.yt.handle||''}</span></div><span class="yt-btn">${SITE.ytBtn} ↗</span></a>`:'';
+b.innerHTML=`<div class="in2 rv"><div class="stg"></div><div class="tx"><span class="ti">${m.title}</span><h3>${m.name}</h3><p class="rl">${m.role}</p><p>${m.bio}</p><p class="sl">${SITE.skillsLabel}</p><div class="tiles">${m.skills.map(([e,t,d])=>`<div class="tile"><span>${e}</span><div><b>${t}</b><p>${d}</p></div></div>`).join('')}<div class="tile wk"><span>⚠️</span><div><b>${SITE.weakLabel}</b><p>${m.weak}</p></div></div></div><div class="meta"><div>${SITE.favLabel}<b>${m.fav}</b></div><div>${SITE.sinceLabel}<b>${m.since}</b></div></div><blockquote>“${m.quote}”</blockquote>${yt}</div></div>`;
 $('#crew').append(b);reg(b.querySelector('.stg'),player(m),{cy:14,d:92})});
 
-/* Yapı kartları: fotoğraf varsa fotoğraf, yoksa 3D model */
+/* Yapı kartları: GLB varsa <model-viewer>, yoksa fotoğraf + Three.js 3D geçiş düğmesi */
 BUILDS.forEach((x,i)=>{const mm=M.find(m=>m.name===x.by),d=document.createElement('div');d.className='card rv bc';d.style.cssText=`--mc:${mm?mm.color:'#62b04e'};--d:${(i%3)*.1}s`;
-d.innerHTML=`<div class="stg"></div><h3>${x.emoji} ${x.name}</h3><p class="co">📍 ${x.coord}</p><p>${x.desc}</p><p>${SITE.builderLabel} <b>${x.by}</b></p>`;$('#bgrid').append(d);
-const st=d.firstChild,go=()=>reg(st,V[x.model],{cy:12,d:112});
-if(x.img){const im=new Image();im.onload=()=>{st.style.background=`center/cover url("${x.img}")`;st.classList.add('ph')};im.onerror=go;im.src=x.img}else go()});
+const stgHtml=`<div class="stg"></div>`;
+const styleBadge=x.style?`<span class="bstyle">${x.style}</span>`:'';
+const videoLink=x.video?`<a class="vbtn" href="${x.video}" target="_blank" rel="noopener">${SITE.videoBtn} ↗</a>`:'';
+d.innerHTML=`${stgHtml}<div class="bhead"><h3>${x.emoji} ${x.name}</h3>${styleBadge}</div><p class="co">📍 ${x.coord}</p><p>${x.desc}</p><div class="bfoot"><span>${SITE.builderLabel} <b>${x.by}</b></span>${videoLink}</div>`;
+$('#bgrid').append(d);
+const st=d.querySelector('.stg'),hasModel=x.glb||(x.model!==undefined&&V[x.model]);
+let it3d=null,mv=null,showingPhoto=false;
+const show3D=()=>{showingPhoto=false;st.style.background='';st.classList.remove('ph');
+if(x.glb){if(!mv){mv=document.createElement('model-viewer');mv.src=x.glb;mv.alt=x.name;
+mv.setAttribute('auto-rotate','');mv.setAttribute('rotation-per-second','30deg');mv.setAttribute('camera-controls','');
+mv.setAttribute('camera-orbit','45deg 65deg 75%');mv.setAttribute('field-of-view','22deg');mv.setAttribute('min-camera-orbit','auto auto 40%');
+mv.setAttribute('tone-mapping','neutral');mv.setAttribute('shadow-intensity','0.4');mv.setAttribute('exposure','1.1');
+mv.setAttribute('interaction-prompt','none');st.classList.add('mv-stg');st.append(mv)}
+mv.style.display='block';return}
+if(!it3d&&x.model!==undefined&&V[x.model])it3d=reg(st,V[x.model],{cy:11,d:88});if(it3d)it3d.skip=false};
+const showPhoto=()=>{showingPhoto=true;st.style.background=`center/cover url("${x.img}")`;st.classList.add('ph');if(mv)mv.style.display='none';if(it3d)it3d.skip=true};
+const addToggle=startPhoto=>{if(!x.img||!hasModel)return;if(!x.glb&&!ok)return;const btn=document.createElement('button');btn.type='button';btn.className='sm stg-tog';btn.textContent=startPhoto?'🧊 3D Model':'📸 Fotoğraf';
+btn.onpointerdown=e=>e.stopPropagation();
+btn.onclick=e=>{e.stopPropagation();if(showingPhoto){show3D();btn.textContent='📸 Fotoğraf'}else{showPhoto();btn.textContent='🧊 3D Model'}};
+st.append(btn)};
+if(x.glb){show3D();if(x.img){const im=new Image();im.onload=()=>addToggle(false);im.src=x.img}}
+else if(x.img){const im=new Image();im.onload=()=>{showPhoto();addToggle(true)};im.onerror=show3D;im.src=x.img}
+else show3D()});
 
-/* Harita */
-const pins=$('#pins'),pd=$('#pd'),pl=$('#pl');
-MAP.labels.forEach(([t,x,y])=>{const e=document.createElementNS(NS,'text');e.setAttribute('class','lb');e.setAttribute('x',x);e.setAttribute('y',y);e.setAttribute('text-anchor','middle');e.textContent=t;$('#lbl').append(e)});
-function sel(i){const s=BUILDS[i];[...pins.children].forEach((g,j)=>g.classList.toggle('on',j===i));[...pl.children].forEach((b,j)=>b.classList.toggle('on',j===i));pd.innerHTML=`<h3>${s.emoji} ${s.name}</h3><p class="co">📍 ${s.coord}</p><p>${s.desc}</p><p>${SITE.builderLabel} <b>${s.by}</b></p>`}
-BUILDS.forEach((s,i)=>{const g=document.createElementNS(NS,'g');g.setAttribute('class','pin');g.setAttribute('transform',`translate(${s.x} ${s.y})`);g.setAttribute('tabindex','0');g.setAttribute('role','button');g.setAttribute('aria-label',s.name);
-g.innerHTML=`<circle class="pu" r="14"/><circle class="pc" r="14"/><text dy=".35em" text-anchor="middle" font-size="15">${s.emoji}</text>`;g.onclick=()=>sel(i);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();sel(i)}};pins.append(g);
-const b=document.createElement('button');b.className='sm';b.textContent=s.emoji+' '+s.name;b.onclick=()=>sel(i);pl.append(b)});
-sel(0);
-const mi=new Image();mi.onload=()=>{$('#mapimg').setAttribute('href',MAP.image);$('#land').style.display=$('#lbl').style.display='none'};mi.src=MAP.image;
+/* Harita (uNmINeD OpenLayers entegrasyonu) */
+const pd=$('#pd'),pl=$('#pl'),wm=$('#worldmap');
+let unminedMap=null,pinLayer=null,pinFeatures=[];
+function makePinStyle(build,active){
+const mm=M.find(m=>m.name===build.by),c=active?'#f2c14e':(mm?mm.color:'#266a35'),stroke=active?'#1b2b1e':'#ffffff',r=active?18:15;
+const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="${r}" fill="${c}" stroke="${stroke}" stroke-width="3"/><text x="22" y="23" text-anchor="middle" dominant-baseline="central" font-size="16">${build.emoji}</text></svg>`;
+return new ol.style.Style({
+image:new ol.style.Icon({src:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg),anchor:[0.5,0.5]}),
+text:new ol.style.Text({
+text:build.name,
+offsetY:25,
+font:active?'bold 12px Nunito,sans-serif':'600 11px Nunito,sans-serif',
+fill:new ol.style.Fill({color:'#ffffff'}),
+stroke:new ol.style.Stroke({color:'#1b2b1e',width:3})
+})
+})}
+
+if(wm&&typeof Unmined!=='undefined'&&typeof UnminedMapProperties!=='undefined'){
+const props={...UnminedMapProperties};
+if(typeof UnminedCustomMarkers!=='undefined'&&UnminedCustomMarkers.isEnabled&&UnminedCustomMarkers.markers){
+props.markers=(props.markers||[]).concat(UnminedCustomMarkers.markers)}
+if(typeof UnminedPlayers!=='undefined'&&UnminedPlayers.length>0){
+props.playerMarkers=Unmined.createPlayerMarkers(UnminedPlayers)}
+unminedMap=new Unmined(wm,props,UnminedRegions);
+const view=unminedMap.olMap.getView();
+const initZoom=Math.max(0,(props.maxZoom-props.minZoom)-1);
+view.setZoom(initZoom);
+
+pinFeatures=BUILDS.map((b,i)=>{
+const f=new ol.Feature({geometry:new ol.geom.Point(ol.proj.transform([b.mx,b.mz],unminedMap.dataProjection,unminedMap.viewProjection))});
+f.set('buildIndex',i);
+f.setStyle(makePinStyle(b,i===0));
+return f});
+pinLayer=new ol.layer.Vector({source:new ol.source.Vector({features:pinFeatures}),zIndex:900});
+unminedMap.olMap.addLayer(pinLayer);
+
+unminedMap.olMap.on('singleclick',evt=>{
+let hitIdx=null;
+unminedMap.olMap.forEachFeatureAtPixel(evt.pixel,f=>{const idx=f.get('buildIndex');if(idx!==undefined){hitIdx=idx;return true}},{hitTolerance:6});
+if(hitIdx!==null)sel(hitIdx,true)});
+unminedMap.olMap.on('pointermove',evt=>{
+const hit=unminedMap.olMap.hasFeatureAtPixel(evt.pixel,{layerFilter:l=>l===pinLayer,hitTolerance:6});
+unminedMap.olMap.getTargetElement().style.cursor=hit?'pointer':''});
+
+$('#map-center')?.addEventListener('click',()=>{
+const c=ol.proj.transform([props.centerX||0,props.centerZ||0],unminedMap.dataProjection,unminedMap.viewProjection);
+view.animate({center:c,zoom:initZoom,duration:450})});
+}
+
+function sel(i,pan=false){const s=BUILDS[i];if(!s)return;
+[...pl.children].forEach((b,j)=>b.classList.toggle('on',j===i));
+const mm=M.find(m=>m.name===s.by);
+const st=s.style?`<span class="bstyle">${s.style}</span>`:'';
+const vd=s.video?`<a class="vbtn" href="${s.video}" target="_blank" rel="noopener">${SITE.videoBtn} ↗</a>`:'';
+pd.innerHTML=`<div class="bhead"><h3>${s.emoji} ${s.name}</h3>${st}</div><p class="co">📍 ${s.coord}</p><p>${s.desc}</p><p>${SITE.builderLabel} <b style="color:${mm?(mm.color=='#2a2a30'?'var(--ink)':mm.color):'inherit'}">${s.by}</b></p>${vd}`;
+pinFeatures.forEach((f,j)=>f.setStyle(makePinStyle(BUILDS[j],j===i)));
+if(pan&&unminedMap){const c=ol.proj.transform([s.mx,s.mz],unminedMap.dataProjection,unminedMap.viewProjection);
+unminedMap.olMap.getView().animate({center:c,duration:450})}}
+
+BUILDS.forEach((s,i)=>{const b=document.createElement('button');b.className='sm';b.textContent=s.emoji+' '+s.name;b.onclick=()=>sel(i,true);pl.append(b)});
+sel(0,false);
 
 /* Hikâye */
 STORY.forEach(([a,b,c])=>{const d=document.createElement('div');d.className='tli rv';d.innerHTML=`<i></i><span class="px">${a}</span><h3>${b}</h3><p>${c}</p>`;$('#tl').append(d)});
@@ -76,13 +150,13 @@ CHAT.forEach(([i,x])=>{const m=M[i],d=document.createElement('div'),t=document.c
 
 if(ok){const rz=()=>r.setSize(innerWidth,innerHeight,false);rz();addEventListener('resize',rz);let t=0;
 const loop=()=>{requestAnimationFrame(loop);t+=.016;const W=innerWidth,H=innerHeight;r.setScissorTest(false);r.setViewport(0,0,W,H);r.clear();r.setScissorTest(true);
-for(const it of items){const b=it.el.getBoundingClientRect();if(b.bottom<0||b.top>H||b.width<2||!it.card.classList.contains('in'))continue;
+for(const it of items){if(it.skip)continue;const b=it.el.getBoundingClientRect();if(b.bottom<0||b.top>H||b.width<2||!it.card.classList.contains('in'))continue;
 if(!it.dr&&!RM)it.rot+=.006;it.g.rotation.y=it.rot;it.t=t;it.upd&&it.upd(t,it);const y=H-b.bottom;
 r.setViewport(b.left,y,b.width,b.height);r.setScissor(b.left,y,b.width,b.height);cam.aspect=b.width/b.height;cam.updateProjectionMatrix();cam.position.set(0,it.o.cy+6,it.o.d);cam.lookAt(0,it.o.cy,0);r.render(it.sc,cam)}};loop()}
 
 /* Scroll effects */
 function cnt(el){const n=+el.dataset.n,s=el.dataset.s||'',t0=performance.now();(function f(t){const k=Math.min((t-t0)/1300,1);el.textContent=Math.round(n*(1-Math.pow(1-k,3)))+s;if(k<1)requestAnimationFrame(f)})(t0)}
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);e.target.querySelectorAll('[data-n]').forEach(cnt)}}),{threshold:.15});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);e.target.querySelectorAll('[data-n]').forEach(cnt);if(unminedMap&&e.target.classList.contains('map'))setTimeout(()=>unminedMap.olMap.updateSize(),200)}}),{threshold:.15});
 document.querySelectorAll('.rv').forEach(el=>io.observe(el));
 const hero=$('#hero'),bar=$('#bar');
 addEventListener('scroll',()=>{const h=document.documentElement;bar.style.transform=`scaleX(${scrollY/Math.max(1,h.scrollHeight-innerHeight)})`;hero.style.setProperty('--sy',Math.min(scrollY*.35,200)+'px')},{passive:true});

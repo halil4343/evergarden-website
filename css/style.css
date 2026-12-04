@@ -107,7 +107,8 @@ body{background-color:var(--bg);background-image:linear-gradient(45deg,var(--b2)
 .in .fill{width:var(--w)}
 .bgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:22px}
 .bc{border-top:6px solid var(--mc)}
-.bc .stg{height:270px;margin-bottom:16px}
+.bc .stg{height:320px;margin-bottom:16px;overflow:hidden}
+.bc .stg model-viewer{width:100%;height:100%;display:block;--poster-color:transparent}
 .bc h3{font-size:.9rem;line-height:1.6;margin:0 0 8px}
 .bc p{margin:0 0 8px}
 .tl{margin-left:8px;padding-left:34px;border-left:4px solid var(--g)}
@@ -137,3 +138,41 @@ body{background-color:var(--bg);background-image:linear-gradient(45deg,var(--b2)
 .tile p{margin:0!important;font-size:.9rem;color:var(--mut)}
 .tile.wk{background:rgba(217,83,79,.14);border-color:#d9534f}
 .ph{cursor:default!important}
+
+/* YouTube Kanal Kartı (Üye bölümleri) */
+.yt-card{display:flex;align-items:center;gap:14px;margin-top:16px;padding:12px 16px;border-radius:16px;background:var(--card);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);color:var(--ink);text-decoration:none;transition:transform .15s,box-shadow .15s}
+.yt-card:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.yt-ico{display:grid;place-items:center;width:44px;height:32px;border-radius:9px;background:#ff0033;color:#fff;font-size:.95rem;flex:none;box-shadow:2px 2px 0 var(--ink)}
+.yt-tx{min-width:0;flex:1}
+.yt-tx small{display:block;font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+.yt-tx b{display:block;font-size:1rem;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yt-tx span{display:block;font-size:.8rem;color:var(--mut)}
+.yt-btn{font:800 .8rem Nunito,sans-serif;padding:7px 12px;border-radius:10px;background:#ff0033;color:#fff;white-space:nowrap;flex:none}
+
+/* Yapı kartları: tarz etiketi, video linki ve 3D/Fotoğraf geçişi */
+.bhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.bhead h3{margin:0}
+.bstyle{display:inline-block;font-size:.74rem;font-weight:800;padding:3px 10px;border-radius:99px;background:color-mix(in srgb,var(--mc,var(--g)) 22%,transparent);border:1px solid color-mix(in srgb,var(--mc,var(--g)) 45%,transparent);color:var(--ink)}
+.bfoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.vbtn{display:inline-flex;align-items:center;gap:6px;font:800 .82rem Nunito,sans-serif;padding:7px 12px;border-radius:10px;background:#ff0033;color:#fff;text-decoration:none;border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.vbtn:hover{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
+#pd .vbtn{margin-top:10px}
+.stg-tog{position:absolute;top:10px;right:10px;z-index:3;background:var(--card);border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);font-weight:800}
+.stg-ld{position:absolute;bottom:10px;left:10px;z-index:3;pointer-events:none;background:var(--card);opacity:.9}
+
+/* Gömülü uNmINeD Dünya Haritası */
+.map-box{position:relative;height:500px;border-radius:20px;overflow:hidden;border:2px solid var(--line);background:#1b2b1e;box-shadow:0 10px 28px rgba(0,0,0,.12)}
+#worldmap{width:100%;height:100%;image-rendering:pixelated}
+.map-tools{position:absolute;top:10px;right:10px;z-index:10;display:flex;gap:8px}
+.map-tools .sm{text-decoration:none;border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);font-weight:800}
+#worldmap .ol-mouse-position{top:auto;bottom:10px;right:10px;background:var(--card);color:var(--ink);padding:5px 10px;border-radius:8px;border:1px solid var(--line);font:800 .78rem monospace;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+#worldmap .ol-scale-bar{left:10px;bottom:10px}
+.ol-scale-step-text{font-family:sans-serif;font-weight:700;font-size:12px;color:#fff;text-shadow:1px 0 0 #000,0 1px 0 #000,-1px 0 0 #000,0 -1px 0 #000}
+.ol-scale-singlebar-odd{background:#ddd}
+.ol-scale-singlebar-even{background:#444}
+.ol-ctx-menu-container{font-size:14px;z-index:50}
+.ol-ctx-menu-container li{padding-left:20px}
+.menuitem-checked::before{content:'☑';width:20px;display:inline-block;margin-left:-20px}
+.menuitem-unchecked::before{content:'☐';width:20px;display:inline-block;margin-left:-20px}
+@media(max-width:860px){.map-box{height:400px}}
+@media(max-width:560px){.yt-card{flex-wrap:wrap}.yt-btn{width:100%;text-align:center}}
