@@ -1,0 +1,1 @@
+Yapı ekran görüntülerini buraya at. Dosya adları js/data.js içindeki img: satırlarında yazıyor.
