@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="tr"><meta charset="utf-8"><title>Dans testi</title>
+<style>body{margin:0;background:#0f2a16;color:#fff;font:16px system-ui}#b{position:fixed;top:10px;left:0;right:0;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;z-index:2}button{padding:8px 12px;border:0;border-radius:8px;cursor:pointer;font-weight:700}canvas{width:100vw;height:100vh;display:block}</style>
+<div id="b"></div><canvas id="c"></canvas>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/emotes.js"></script>
+<script>
+const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,1,500),r=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:true});
+sc.add(new THREE.AmbientLight(0xffffff,.8));const dl=new THREE.DirectionalLight(0xffffff,.7);dl.position.set(30,60,50);sc.add(dl);
+const bx=(w,h,d,c)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:c}));
+const floor=bx(30,4,30,'#62b04e');floor.position.y=-2;sc.add(floor);
+const P=new THREE.Group();sc.add(P);
+const lb=(x,y,w,h,d,c,my)=>{const g=new THREE.Group(),m=bx(w,h,d,c);g.position.set(x,y,0);m.position.y=my;g.add(m);P.add(g);return g};
+const head=lb(0,24,8,8,8,'#e0ac82',4);lb(0,18,8,12,4,'#3b82f6',0);
+const rig={P,head,rA:lb(-6,24,4,12,4,'#e0ac82',-6),lA:lb(6,24,4,12,4,'#e0ac82',-6),rL:lb(-2,12,4,12,4,'#2f3640',-6),lL:lb(2,12,4,12,4,'#2f3640',-6)};
+let name=null,t0=0;const bar=document.getElementById('b');
+EMOTES.list.forEach(n=>{const b=document.createElement('button');b.textContent=EMOTES.label[n];b.onclick=()=>{name=n;t0=performance.now()/1e3};bar.append(b)});
+const rs=()=>{r.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};addEventListener('resize',rs);rs();
+cam.position.set(0,24,95);cam.lookAt(0,14,0);
+(function loop(){requestAnimationFrame(loop);const t=performance.now()/1e3;if(name&&!EMOTES.run(rig,name,t-t0))name=null;r.render(sc,cam)})();
+</script></html>

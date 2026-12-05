@@ -11,9 +11,11 @@
     <link rel="stylesheet" href="lib/ol-contextmenu.css">
     <link rel="stylesheet" href="lib/toastify-js.min.css">
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/extras.css">
 </head>
 
 <body>
+    <div id="loader" class="pending"></div>
     <canvas id="gl"></canvas>
     <header><a class="logo px" href="#top">🌱 <span data-k="siteName"></span></a>
         <nav><a href="#members" data-k="navCrew"></a><a href="#builds" data-k="navBuilds"></a><a href="#map"
@@ -85,9 +87,11 @@
             <div class="dcw">
                 <div class="rv">
                     <h2 data-k="dcTitle"></h2>
-                    <p data-k="dcText"></p><a class="btn dc" data-dc data-k="dcBtn" href="#"></a>
+                    <p data-k="dcText"></p>
+                    <div class="dc-status" id="dc-status"><i class="dc-dot online"></i> <span>Sunucu durumu kontrol ediliyor...</span></div>
+                    <a class="btn dc" data-dc data-k="dcBtn" href="#"></a>
                 </div>
-                <div class="chat rv" id="chat"></div>
+                <div class="chat dc-ui rv" id="chat"></div>
             </div>
         </section>
     </main>
@@ -105,7 +109,12 @@
     <script src="unmined.js"></script>
     <script src="js/data.js"></script>
     <script src="js/builds-3d.js"></script>
+    <script src="builds/mansion-doube.js"></script>
+    <script src="builds/kule-1.js"></script>
     <script src="js/main.js"></script>
+    <script src="js/extras-data.js"></script>
+    <script src="js/emotes.js"></script>
+    <script src="js/extras.js"></script>
 </body>
 
 </html>

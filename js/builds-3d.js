@@ -2,7 +2,7 @@
    Her satır bir bloktur: [x, alt, z, genişlik, yükseklik, derinlik, 'renk']
    alt = bloğun tabanının yerden yüksekliği. Sıra, data.js içindeki "model" numarasıdır (0'dan başlar).
    Yeni bir model eklemek için sondaki ]; öncesine virgül koyup yeni [ ... ] listesi ekle. */
-const BUILD_MODELS = [
+var BUILD_MODELS = window.BUILD_MODELS = [
    /* 0 Ortaçağ Konağı (images/builds/ev.png) */
    [
       /* Taş/çakıl ön yol ve fener direkleri */
