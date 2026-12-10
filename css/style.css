@@ -567,24 +567,147 @@ blockquote {
 }
 
 /* Yapı kartları */
-.bgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:22px}
-.bc{border-top:6px solid var(--mc)}
-.bc .stg{height:320px;margin-bottom:16px;overflow:hidden}
-.bc .stg model-viewer{width:100%;height:100%;display:block;--poster-color:transparent}
-.bc h3{font-size:.9rem;line-height:1.6;margin:0}
-.bc p{margin:0 0 8px}
-.bhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
-.bstyle{display:inline-block;font-size:.74rem;font-weight:800;padding:3px 10px;border-radius:99px;background:color-mix(in srgb,var(--mc,var(--g)) 22%,transparent);border:1px solid color-mix(in srgb,var(--mc,var(--g)) 45%,transparent);color:var(--ink)}
-.bfoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
-.vbtn{display:inline-flex;align-items:center;gap:6px;font:800 .82rem Nunito,sans-serif;padding:7px 12px;border-radius:10px;background:#ff0033;color:#fff;text-decoration:none;border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);transition:transform .12s,box-shadow .12s}
-.vbtn:hover{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
-#pd .vbtn{margin-top:10px}
-.stg-tog{position:absolute;top:10px;right:10px;z-index:3;background:var(--card);border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);font-weight:800}
-.stg-ems{position:absolute;bottom:12px;right:12px;z-index:3;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.stg-em{background:var(--card);border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);font-weight:800}
-.stg-ld{position:absolute;bottom:10px;left:10px;z-index:3;pointer-events:none;background:var(--card);opacity:.9}
-.ph{cursor:default!important}
-.hint{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:.8rem;color:var(--mut);pointer-events:none}
+.bgrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 22px
+}
+
+.bc {
+    border-top: 6px solid var(--mc)
+}
+
+.bc .stg {
+    height: 320px;
+    margin-bottom: 16px;
+    overflow: hidden
+}
+
+.bc .stg model-viewer {
+    width: 100%;
+    height: 100%;
+    display: block;
+    --poster-color: transparent
+}
+
+.bc h3 {
+    font-size: .9rem;
+    line-height: 1.6;
+    margin: 0
+}
+
+.bc p {
+    margin: 0 0 8px
+}
+
+.bhead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px
+}
+
+.bstyle {
+    display: inline-block;
+    font-size: .74rem;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--mc, var(--g)) 22%, transparent);
+    border: 1px solid color-mix(in srgb, var(--mc, var(--g)) 45%, transparent);
+    color: var(--ink)
+}
+
+.bfoot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line)
+}
+
+.vbtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font: 800 .82rem Nunito, sans-serif;
+    padding: 7px 12px;
+    border-radius: 10px;
+    background: #ff0033;
+    color: #fff;
+    text-decoration: none;
+    border: 2px solid var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+    transition: transform .12s, box-shadow .12s
+}
+
+.vbtn:hover {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0 var(--ink)
+}
+
+#pd .vbtn {
+    margin-top: 10px
+}
+
+.stg-tog {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 3;
+    background: var(--card);
+    border: 2px solid var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+    font-weight: 800
+}
+
+.stg-ems {
+    position: absolute;
+    bottom: 12px;
+    right: 12px;
+    z-index: 3;
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: flex-end
+}
+
+.stg-em {
+    background: var(--card);
+    border: 2px solid var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+    font-weight: 800
+}
+
+.stg-ld {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    z-index: 3;
+    pointer-events: none;
+    background: var(--card);
+    opacity: .9
+}
+
+.ph {
+    cursor: default !important
+}
+
+.hint {
+    position: absolute;
+    bottom: 12px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: .8rem;
+    color: var(--mut);
+    pointer-events: none
+}
 
 .bc {
     border-top: 6px solid var(--mc)

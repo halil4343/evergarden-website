@@ -10,11 +10,11 @@ const SITE = {
    discordInvite: 'PwVtFn8njE',
    navCrew: 'Ekip', navBuilds: 'Yapılar', navMap: 'Harita', navDiscord: 'Discord',
    heroTitle: 'Evergarden<br>SMP',
-   heroLead: 'Yedi arkadaş, tek bir dünya ve hiç durmadan büyüyen bir bahçe.',
+   heroLead: '7 Dost 7 Krallık 1 Dünya.',
    heroBtn: '💬 Discord’a katıl',
-   heroNote: 'Rahat bir whitelist’li hayatta kalma sunucusu',
-   aboutTitle: 'Minecraft’ın bizim köşemiz',
-   aboutText: 'Evergarden, yedi arkadaşın kurduğu sakin bir hayatta kalma sunucusu. Büyük yapılar kuruyor, daha büyük çiftlikler yapıyor ve her sezonu dünyayı biraz daha yeşillendirmek için kullanıyoruz.',
+   heroNote: 'Chill bir Minecraft sunucusu.',
+   aboutTitle: 'Minecraft’taki bizim köşemiz',
+   aboutText: 'Evergarden, yedi arkadaşın kurduğu sakin bir hayatta kalma sunucusu. Büyük yapılar kuruyor, oynanışı değiştirmeyecek eklentilerle vanilla Minecraft ta birbirimize ilham vererek zaman zaman roleplay yaparak Evergarden topraklarında büyüyoruz. Roleplay olarak kuzey güney çatışması, merkeze uzanan yollardakı yolculuklar, uzaklarda yükselen dağların üstündeki kaleler ile serimize lore katıyoruz ',
    crewTitle: 'Ekiple tanış', crewSub: 'Yedi oyuncu, yedi renk. Skin’i sürükleyerek döndür, üzerine tıklayarak özel emote’unu oynat!',
    skillsLabel: 'Uzmanlık alanları', weakLabel: 'Zayıf noktası', favLabel: 'Favori blok', sinceLabel: 'Katılım',
    ytLabel: 'YouTube Kanalı', ytBtn: 'Kanala Git',
@@ -24,13 +24,13 @@ const SITE = {
    storyTitle: 'Hikâyemiz', storySub: 'Tek bir fidanın bir dünyaya dönüşme hikâyesi.',
    rulesTitle: 'Bahçe kuralları', rulesSub: 'Dört basit kural Evergarden’ı herkes için keyifli tutar.',
    dcTitle: 'Discord’a katıl',
-   dcText: 'Ekiple sohbet et, yaptıklarını paylaş, whitelist’ini al ve bir sonraki seferin ne zaman başlayacağını ilk sen öğren.',
+   dcText: 'Ekiple sohbet et, Duyurulardan ilk sen haberdar ol, seride görmek istedigin şeyleri paylaş, yeni arkadaşlar edin, aramıza katılma şansına sahip ol',
    dcBtn: '💬 Discord’a katıl', chatChannel: '#genel',
    footer: 'Evergarden ekibi tarafından 💚 ile yapıldı'
 };
 
 /* [sayı, sonuna eklenen işaret, yazı] */
-const STATS = [[7, '', 'Oyuncu'], [3, '', 'Sezon'], [120, '+', 'Yapı'], [3000, '+', 'Oyun saati']];
+const STATS = [[7, '', 'Oyuncu'], [1, '', 'Sezon'], [50, '+', 'Yapı'], [1000, '+', 'Oyun saati']];
 
 /* OYUNCULAR
    color  = oyuncunun rengi (bölümü bu renkte olur)
@@ -40,32 +40,32 @@ const STATS = [[7, '', 'Oyuncu'], [3, '', 'Sezon'], [120, '+', 'Yapı'], [3000, 
    skills = [emoji, başlık, açıklama] (istediğin kadar ekleyebilirsin) */
 const MEMBERS = [
    {
-      name: 'Hozer', color: '#f2c230', title: 'Güneyin Kralı', role: 'Çöl mimarı ve ticaret ustası', tone: '#e0ac82', hair: '#4a3020', emote: 'crown', emoteLabel: '👑 Taç Tak',
-      bio: 'Güneyin sıcak çöllerinde kumtaşından saraylar dikti. Köylülerle takas yapmayı çok sever, cebinde zümrüt hiç eksik olmaz.',
+      name: 'Hozer', color: '#f2c230', title: 'Güneyin Kralı', role: '', tone: '#e0ac82', hair: '#4a3020', emote: 'crown', emoteLabel: '👑 Taç Tak',
+      bio: 'Güneyin bozkırlarında zorluk içerisinde kendi yapılarıyla can getirdi',
       yt: { name: 'Hozer', handle: '@HozerMC', url: 'https://www.youtube.com/@HozerMC' },
-      skills: [['🏰', 'Kale inşası', 'Kumtaşından saraylar, kuleler ve surlar.'], ['🌵', 'Çöl keşfi', 'Her tapınağın ve kuyunun yerini bilir.'], ['💰', 'Köylü ticareti', 'Sunucunun takas salonu onun eseri.']],
-      weak: 'Geceleri yatağını bir türlü bulamaz.', fav: 'Kesilmiş Kumtaşı', quote: 'Güneş batsa bile krallık ayakta kalır.', since: '1. Sezon'
+      skills: [['', 'Redstone', ''], ['', 'Detaylı yapılar', ''], ['', 'uçan sandık sistemi', '']],
+      weak: '5li büyük fener olmadan duramaz', fav: 'Yosun bloğu', quote: 'Kuzey would never', since: ''
    },
    {
-      name: 'TRDOCTOR', color: '#e0443e', title: 'Kuzeyin Kralı', role: 'Buz savaşçısı ve iksir doktoru', tone: '#f1c9a5', hair: '#2b2b33', emote: 'sword', emoteLabel: '⚔️ Kılıç Sapla',
-      bio: 'Karlı dağların efendisi. Hem kılıç kullanır hem de herkesin canını kurtaran iksirleri hazırlar. Kuzeyde ondan izinsiz kimse yürümez.',
+      name: 'TRDOCTOR', color: '#e0443e', title: 'Kuzeyin Kralı', role: '', tone: '#f1c9a5', hair: '#2b2b33', emote: 'sword', emoteLabel: '⚔️ Kılıç Sapla',
+      bio: 'Geniş kuzey topraklarının efendisi. 7 cihandan görülen yapıları ile Kuzey yoldaşlığını sırtlanıyor',
       yt: { name: 'TRDOCTOR', handle: '@TRDOCTOR', url: 'https://www.youtube.com/@TRDOCTOR' },
-      skills: [['⚔️', 'PvP savaşı', 'Duello arenasının yenilmez ismi.'], ['🧪', 'İksir ustalığı', 'Şifa, hız ve ateş direnci iksirleri hazır.'], ['❄️', 'Buz mimarisi', 'Karlı kuleler ve buzdan köprüler.']],
-      weak: 'Creeper sesi duyunca olduğu yerde zıplar.', fav: 'Mavi Buz', quote: 'Soğuk kalpler değil, soğuk kafalar kazanır.', since: '1. Sezon'
+      skills: [['', 'Dağ yapımı', ''], ['', 'Materyal toplama', ''], ['', 'Karanlık Orta Çağ Mimarisi', '']],
+      weak: 'demir golem.', fav: 'Mangrov odunu', quote: 'Kuzey asla unutmaz', since: ''
    },
    {
-      name: 'Sunset', color: '#22c3d6', title: 'Günbatımı Lordu', role: 'Liman ustası ve denizci', tone: '#d9a77d', hair: '#e8833a', emote: 'squba', emoteLabel: '💃 Squba Dansı',
-      bio: 'Limanı denizin dibinden çıkardı. Her akıntıyı, her batık harabeyi ve en güzel gün batımı noktasını bilir.',
+      name: 'Sunset', color: '#22c3d6', title: 'Günbatımın sınırındaki adam', role: '', tone: '#d9a77d', hair: '#e8833a', emote: 'squba', emoteLabel: '💃 Squba Dansı',
+      bio: 'Güneyin güneşin batımındaki topraklarında hüküm sürer ve kesinlikle yol yapmayı çok sever. ',
       yt: { name: 'Sunset', handle: '@SunsetMC', url: 'https://www.youtube.com/@SunsetMC' },
-      skills: [['⚓', 'Gemi yapımı', 'Limandaki bütün gemiler onun elinden.'], ['🎣', 'Balık çiftlikleri', 'Sandıklar hiç boş kalmaz.'], ['🌅', 'Renk paletleri', 'Her yapıya gün batımı havası verir.']],
-      weak: 'Nether sıcağına hiç dayanamaz.', fav: 'Prizmarin', quote: 'Deniz her zaman bir şey verir.', since: '2. Sezon'
+      skills: [['', 'Uçan hava balonu yapma', ''], ['', 'PvP', ''], ['', 'Her durumda ölme', '']],
+      weak: 'Yol ve tünel yapmak ve önemli anlarda uyuya kalmak', fav: 'Ladin', quote: '', since: ''
    },
    {
-      name: 'jinsei', color: '#ec6fa5', title: 'Kiraz Çiçeği Prensesi', role: 'Bahçıvan ve dekoratör', tone: '#f6d3b8', hair: '#e7a3c0', emote: 'wave', emoteLabel: '👋 El Salla',
-      bio: 'Spawn noktasındaki kiraz bahçesinin sahibi. Çiçek, arı ve bal olan her yerde onu bulursunuz.',
+      name: 'jinseisagolayan', color: '#ec6fa5', title: 'Endin bekçisi', role: '', tone: '#f6d3b8', hair: '#e7a3c0', emote: 'wave', emoteLabel: '👋 El Salla',
+      bio: 'End portalını topraklarında barındırır, İtalyan mimarisi ile Güneyin topraklarını zenginleştirir',
       yt: { name: 'jinsei', handle: '@jinseiMC', url: 'https://www.youtube.com/@jinseiMC' },
-      skills: [['🌸', 'Kiraz bahçeleri', 'Her köşe çiçek açar.'], ['🐝', 'Arıcılık', 'Bal ve bal peteği stoğu hep dolu.'], ['🎨', 'İç mekân tasarımı', 'Evleri sıcacık ve rengârenk yapar.']],
-      weak: 'Zombi görünce önce kaçar, sonra düşünür.', fav: 'Kiraz Yaprağı', quote: 'Önce ek, sonra teşekkür et.', since: '2. Sezon'
+      skills: [['', 'İtalyan mimarisi', ''], ['', '#1 Savanna hater', ''], ['', 'Sagoluyor', '']],
+      weak: 'İç mekan tasarımı', fav: 'Andezit', quote: 'litematica videosu ne zaman', since: ''
    },
    {
       name: 'Batu', color: '#2a2a30', title: 'Gölgelerin Şövalyesi', role: 'Madenci ve gizli üs mimarı', tone: '#c68d62', hair: '#15151a', emote: 'spiderman', emoteLabel: '🕷️ Spider-Man',
@@ -97,14 +97,14 @@ const MEMBERS = [
    glb    = (isteğe bağlı) .glb 3D model dosyası (varsa doğrudan bu gerçek 3D model döner)
    img    = ekran görüntüsü yolu (images/builds/ içinde). Varsa fotoğraf görünür, karttaki düğme ile 3D'ye geçilebilir
    video  = YouTube yapım videosu linki */
-const BUILDS=[
-{name:'Ortaçağ Konağı',emoji:'🏡',style:'Ortaçağ / Tudor',by:'Hozer',coord:'X 120, Z -80',mx:120,mz:-80,model:0,img:'images/builds/ev.png',video:'https://www.youtube.com/watch?v=BURAYA-VIDEO-ID-1',desc:'Taş zemin katı, ahşap kirişli çıkmalı üst katı, tüten bacası ve fenerlerle aydınlatılmış patikasıyla sıcacık Tudor tarzı konak.'},
-{name:'Shogun Dağ Kalesi',emoji:'🏯',style:'Japon / Feodal Kale',by:'TRDOCTOR',coord:'X 480, Z -420',mx:480,mz:-420,model:1,img:'images/builds/kale.png',video:'https://www.youtube.com/watch?v=BURAYA-VIDEO-ID-2',desc:'Sarp kayalıkların zirvesine kurulu çok katlı Japon kalesi. Dev taş merdivenleri, gözetleme kulesi ve altın ışıklı fener çatılarıyla vadiye hükmediyor.'},
-{name:'RGB Mağaza',emoji:'🛍️',style:'Modern / Neon Piksel',by:'zekiman',coord:'X 240, Z 210',mx:240,mz:210,model:2,glb:'images/builds/rgb_shop-bloxelizer.glb',img:'images/builds/shop.png',video:'https://www.youtube.com/watch?v=BURAYA-VIDEO-ID-3',desc:'Asfalt yolun kenarında, çatısında dev ışıklı RGB tabelası ve rengârenk neon cephesiyle sunucunun en dikkat çekici ticaret noktası.'},
-{name:'Gözcü Kulesi',emoji:'🗼',style:'Ortaçağ / Kule',by:'gondorlu',coord:'X -260, Z -190',mx:-260,mz:-190,model:5,video:'https://www.youtube.com/watch?v=BURAYA-VIDEO-ID-5',desc:'Yüksek taş gözetleme kulesi. Çevredeki tüm vadiyi ve sınırları kontrol altında tutan çok katlı nöbet kulesi.'},
-{name:'Evergarden Bayrağı',emoji:'🚩',style:'Anıt / Bayrak',by:'jinsei',coord:'X -40, Z -240',mx:-40,mz:-240,glb:'images/builds/bayrak-bloxelizer.glb',video:'https://www.youtube.com/watch?v=BURAYA-VIDEO-ID-6',desc:'Sunucunun sembolü olan dev bayrak anıtı. Yüksek direği ve blok dokusuyla haritanın dört bir yanından fark edilir.'},
-{name:'İkiz Konak',emoji:'🏛️',style:'Malikâne / Çift Kanatlı',by:'Hozer',coord:'X 340, Z -140',mx:340,mz:-140,model:4,video:'https://www.youtube.com/watch?v=BURAYA-VIDEO-ID-8',desc:'Geniş ikiz kanatlı mimarisi, koyu ahşap kirişleri ve kiremit detaylarıyla sunucunun en görkemli 3D konaklarından biri.'},
-{name:'Venedik Gondolu',emoji:'🛶',style:'Venedik / Denizcilik',by:'Sunset',coord:'X -180, Z 140',mx:-180,mz:140,model:3,video:'https://www.youtube.com/watch?v=BURAYA-VIDEO-ID-4',desc:'Kızıl omurgalı, kıvrımlı ahşap gövdeli ve çift fener direkli zarif gondol. Liman kanallarında kürek çekmek için tasarlandı.'}];
+const BUILDS = [
+   { name: 'Ortaçağ Konağı', emoji: '🏡', style: 'Ortaçağ / Tudor', by: 'Hozer', coord: 'X 120, Z -80', mx: 120, mz: -80, model: 0, img: 'images/builds/ev.png', video: 'https://www.youtube.com/watch?v=BURAYA-VIDEO-ID-1', desc: 'Taş zemin katı, ahşap kirişli çıkmalı üst katı, tüten bacası ve fenerlerle aydınlatılmış patikasıyla sıcacık Tudor tarzı konak.' },
+   { name: 'Shogun Dağ Kalesi', emoji: '🏯', style: 'Japon / Feodal Kale', by: 'TRDOCTOR', coord: 'X 480, Z -420', mx: 480, mz: -420, model: 1, img: 'images/builds/kale.png', video: 'https://www.youtube.com/watch?v=BURAYA-VIDEO-ID-2', desc: 'Sarp kayalıkların zirvesine kurulu çok katlı Japon kalesi. Dev taş merdivenleri, gözetleme kulesi ve altın ışıklı fener çatılarıyla vadiye hükmediyor.' },
+   { name: 'RGB Mağaza', emoji: '🛍️', style: 'Modern / Neon Piksel', by: 'zekiman', coord: 'X 240, Z 210', mx: 240, mz: 210, model: 2, glb: 'images/builds/rgb_shop-bloxelizer.glb', img: 'images/builds/shop.png', video: 'https://www.youtube.com/watch?v=BURAYA-VIDEO-ID-3', desc: 'Asfalt yolun kenarında, çatısında dev ışıklı RGB tabelası ve rengârenk neon cephesiyle sunucunun en dikkat çekici ticaret noktası.' },
+   { name: 'Gözcü Kulesi', emoji: '🗼', style: 'Ortaçağ / Kule', by: 'gondorlu', coord: 'X -260, Z -190', mx: -260, mz: -190, model: 5, video: 'https://www.youtube.com/watch?v=BURAYA-VIDEO-ID-5', desc: 'Yüksek taş gözetleme kulesi. Çevredeki tüm vadiyi ve sınırları kontrol altında tutan çok katlı nöbet kulesi.' },
+   { name: 'Evergarden Bayrağı', emoji: '🚩', style: 'Anıt / Bayrak', by: 'jinsei', coord: 'X -40, Z -240', mx: -40, mz: -240, glb: 'images/builds/bayrak-bloxelizer.glb', video: 'https://www.youtube.com/watch?v=BURAYA-VIDEO-ID-6', desc: 'Sunucunun sembolü olan dev bayrak anıtı. Yüksek direği ve blok dokusuyla haritanın dört bir yanından fark edilir.' },
+   { name: 'İkiz Konak', emoji: '🏛️', style: 'Malikâne / Çift Kanatlı', by: 'Hozer', coord: 'X 340, Z -140', mx: 340, mz: -140, model: 4, video: 'https://www.youtube.com/watch?v=BURAYA-VIDEO-ID-8', desc: 'Geniş ikiz kanatlı mimarisi, koyu ahşap kirişleri ve kiremit detaylarıyla sunucunun en görkemli 3D konaklarından biri.' },
+   { name: 'Venedik Gondolu', emoji: '🛶', style: 'Venedik / Denizcilik', by: 'Sunset', coord: 'X -180, Z 140', mx: -180, mz: 140, model: 3, video: 'https://www.youtube.com/watch?v=BURAYA-VIDEO-ID-4', desc: 'Kızıl omurgalı, kıvrımlı ahşap gövdeli ve çift fener direkli zarif gondol. Liman kanallarında kürek çekmek için tasarlandı.' }];
 
 /* [emoji, başlık, açıklama] */
 const RULES = [['💚', 'Saygılı ol', 'Önce arkadaşız, sonra oyuncu.'], ['🚫', 'Grief yapma', 'Sana ait olmayan şeyi kırma, alma.'], ['🌳', 'Doğaya uy', 'Yapıyı biyoma uydur, kestiğin ağacı yeniden dik.'], ['💬', 'Önce sor', 'Büyük bir proje mi planlıyorsun? Önce ekibe haber ver.']];

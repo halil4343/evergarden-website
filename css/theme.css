@@ -1,0 +1,100 @@
+@import url('https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap');
+/* ================= RENK PALETİ =================
+   Renkleri beğenmezsen SADECE bu bloğu değiştir. Oyuncu renkleri de buradan gelir
+   (Hozer = --sari, TRDOCTOR = --kirmizi, Sunset = --camgobegi, jinsei = --pembe, Batu = --siyah, gondorlu = --yesil, zekiman = --mavi). */
+:root{
+--kirmizi:#e5202e;
+--sari:#ffc400;
+--camgobegi:#00c2d1;
+--pembe:#ff4f9a;
+--siyah:#15151b;
+--yesil:#22b14c;
+--mavi:#2f6bff;
+
+/* Site zemini */
+--cim:#5cb83a;        /* sayfa arka planı (açık tema) */
+--cim-koyu:#2f8a2a;   /* üst menü */
+--gokyuzu:#2aa8ff;    /* ilk ekranın gökyüzü rengi */
+--kagit:#fff6d6;      /* kartların rengi */
+--kenar:#15151b;      /* tüm kalın çerçeveler ve gölgeler */
+
+/* Aşağısı paleti siteye bağlar, dokunma */
+--bg:var(--cim);--card:var(--kagit);--ink:var(--siyah);--mut:#4b4b3c;--g:var(--yesil);--p:var(--pembe);--au:var(--sari);
+--line:var(--kenar);--hdr:var(--cim-koyu);--sky:var(--gokyuzu);--b2:rgba(0,0,0,.08);--cloud:#fff;
+--sea:#1e9bff;--land:#6fcf3f;--forest:#2f8f35;--sand:#ffd45a;--snow:#ffffff;--cherry:#ff8fbd;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15401f;--card:#222c27;--ink:#fff6d6;--mut:#b8c8b0;--hdr:#0d2a14;--sky:#0c2a66;--b2:rgba(255,255,255,.04);--cloud:rgba(255,255,255,.25);--sea:#0f4c8a;--land:#3f8f2f}}
+:root[data-theme="dark"]{--bg:#15401f;--card:#222c27;--ink:#fff6d6;--mut:#b8c8b0;--hdr:#0d2a14;--sky:#0c2a66;--b2:rgba(255,255,255,.04);--cloud:rgba(255,255,255,.25);--sea:#0f4c8a;--land:#3f8f2f}
+
+/* ================= GENEL GÖRÜNÜM =================
+   Düz renkler, kalın siyah çerçeve, bulanıklıksız sert gölge, köşeli kutular. */
+body{font-family:'Nunito',system-ui,sans-serif;font-weight:500}
+h1,h2,h3,.px{font-family:'Lilita One','Nunito',system-ui,sans-serif;font-weight:400;letter-spacing:.3px}
+header{background:var(--hdr);border-bottom:4px solid var(--kenar);backdrop-filter:none}
+body::before{background:var(--hdr);backdrop-filter:none}
+.logo,nav a{color:#fff}
+nav a:hover{color:var(--sari)}
+.logo{font-size:1.25rem}
+
+.hero{background:var(--sky)}
+h1{font-size:clamp(3rem,10vw,6.5rem);line-height:.95;color:var(--sari);-webkit-text-stroke:3px var(--kenar);paint-order:stroke fill;text-shadow:0 7px 0 var(--kenar)}
+.lead{color:#fff;font-weight:800;text-shadow:2px 2px 0 var(--kenar)}
+.note{color:#fff;text-shadow:1px 1px 0 var(--kenar)}
+
+h2{font-size:clamp(2rem,5.5vw,3rem);color:#fff;text-shadow:3px 3px 0 var(--kenar)}
+h2::after{width:90px;height:8px;border:2px solid var(--kenar);background:var(--kirmizi);margin-top:10px}
+.sub{color:var(--ink);font-weight:700}
+
+.card,.tile,.vc,.hf,.nx,.bb,.faq details,.stats .card,.rules .card{border:3px solid var(--kenar);border-radius:6px;box-shadow:5px 5px 0 var(--kenar)}
+.card,.vc,.nx,.faq details{background:var(--card);color:var(--ink)}
+.btn,.sm{border:3px solid var(--kenar);border-radius:4px;box-shadow:3px 3px 0 var(--kenar);font-weight:800}
+.btn{background:var(--sari);color:var(--siyah)}
+.btn:hover{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--kenar)}
+.btn.dc{background:#5865f2;color:#fff}
+.sm{background:var(--card);color:var(--ink)}
+.sm.on{background:var(--kirmizi);color:#fff}
+.stats b{color:var(--kirmizi);font-family:'Lilita One',sans-serif;font-size:2.4rem}
+
+/* Oyuncu bölümleri: düz vurgu rengi + hafif kareli doku */
+.band{border-top:6px solid var(--kenar);background-color:var(--mc);background-image:linear-gradient(45deg,rgba(0,0,0,.1) 25%,transparent 25% 75%,rgba(0,0,0,.1) 75%),linear-gradient(45deg,rgba(0,0,0,.1) 25%,transparent 25% 75%,rgba(0,0,0,.1) 75%);background-size:64px 64px;background-position:0 0,32px 32px}
+.stg{border:4px solid var(--kenar);border-radius:6px;box-shadow:6px 6px 0 var(--kenar);background:radial-gradient(circle at 50% 72%,rgba(255,255,255,.6),transparent 62%),color-mix(in srgb,var(--mc,#888) 72%,#fff)}
+.tx{background:var(--card);color:var(--ink);border:3px solid var(--kenar);border-radius:6px;padding:26px;box-shadow:6px 6px 0 var(--kenar)}
+.tx h3{font-size:clamp(1.8rem,4.5vw,2.6rem);line-height:1.1;color:var(--ink);text-shadow:none}
+.ti{background:var(--mc);color:var(--fg,#fff);font-family:'Lilita One',sans-serif;font-size:.9rem;letter-spacing:.3px;border:2px solid var(--kenar);border-radius:3px;box-shadow:none;padding:3px 10px}
+.tx h3 .ti{font-size:.95rem;margin-left:12px}
+.sl{font-family:'Lilita One',sans-serif;font-size:1.1rem;color:var(--ink)}
+.tile{background:var(--card);color:var(--ink);border-left:12px solid var(--mc);box-shadow:3px 3px 0 var(--kenar)}
+.tile.wk{background:#ffe3e3;border-left-color:var(--kirmizi);color:#15151b}
+.tile.wk p{color:#4b1f1f}
+blockquote{border-left:6px solid var(--mc);background:rgba(0,0,0,.06);font-style:normal;font-weight:800}
+.meta b{color:var(--ink)}
+
+/* Yapılar, harita, hikâye */
+.bc{border-top:8px solid var(--mc)}
+.bc .stg{background:color-mix(in srgb,var(--mc,#888) 40%,#fff)}
+svg{border:3px solid var(--kenar);border-radius:6px;box-shadow:5px 5px 0 var(--kenar)}
+.tl{border-left:6px solid var(--kenar)}
+.tli i{background:var(--sari);border:4px solid var(--kenar);border-radius:0}
+.tli span{color:var(--kirmizi);font-weight:800}
+.tli h3{color:#fff;text-shadow:2px 2px 0 var(--kenar);font-size:1.4rem}
+.tli p{color:var(--ink);font-weight:700}
+
+/* Videolar, galeri, pano */
+.vc:hover{box-shadow:7px 7px 0 var(--c,var(--kenar))}
+.vt .pl{background:var(--kirmizi);border:3px solid var(--kenar)}
+.chn a{background:var(--card);color:var(--ink)}
+.hf{border-color:var(--kenar);background:#fff}
+.bb{background:#101a14;border-color:var(--kenar)}
+.btabs button.on{background:var(--sari);color:var(--siyah);border-color:var(--sari)}
+.bar,.bt i{border-radius:2px}
+
+/* Discord */
+#discord{background:#5865f2;border-top:6px solid var(--kenar)}
+#discord h2{color:#fff}
+#discord .btn.dc{background:var(--sari);color:var(--siyah)}
+footer{background:var(--kenar);color:#fff6d6;margin-top:60px}
+
+/* Başarım bildirimi ve düğmeler */
+#dock button{border:3px solid var(--kenar);box-shadow:3px 3px 0 var(--kenar);background:var(--card)}
+.toast{border:3px solid var(--kenar);border-radius:6px;background:var(--siyah)}
+.toast small{color:var(--sari)}
