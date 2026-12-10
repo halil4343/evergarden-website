@@ -1912,3 +1912,72 @@ footer {
         scroll-behavior: auto
     }
 }
+
+/* Evergarden Leaderboard */
+
+.leaderboard-wrap {
+    width: 100%;
+    overflow-x: auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    box-shadow: 4px 4px 0 var(--ink);
+}
+
+.leaderboard-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 760px;
+    text-align: left;
+}
+
+.leaderboard-table th,
+.leaderboard-table td {
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+}
+
+.leaderboard-table th {
+    background: var(--g);
+    color: white;
+    font-weight: 800;
+    font-size: .85rem;
+}
+
+.leaderboard-table tbody tr {
+    transition: background .15s;
+}
+
+.leaderboard-table tbody tr:hover {
+    background: var(--b2);
+}
+
+.leaderboard-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.lb-rank {
+    color: var(--p);
+    font-weight: 900;
+}
+
+.lb-player {
+    font-weight: 900;
+    color: var(--g);
+}
+
+#leaderboard-status {
+    margin-bottom: 18px;
+    color: var(--mut);
+    font-weight: 800;
+}
+
+@media(max-width: 600px) {
+
+    .leaderboard-table th,
+    .leaderboard-table td {
+        padding: 12px;
+        font-size: .85rem;
+    }
+}

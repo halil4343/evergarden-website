@@ -46,6 +46,32 @@
             <p class="sub rv" data-k="crewSub"></p>
         </section>
         <div id="crew"></div>
+        <section class="sec" id="leaderboard">
+            <h2>PLAYER LEADERBOARD</h2>
+            <p class="sub">Evergarden oyuncularının oyun içi istatistikleri.</p>
+
+            <div id="leaderboard-status" class="card">
+                İstatistikler yükleniyor...
+            </div>
+
+            <div class="leaderboard-wrap">
+                <table class="leaderboard-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Oyuncu</th>
+                            <th>Blok Kırma</th>
+                            <th>Oyun Süresi</th>
+                            <th>Mob Kill</th>
+                            <th>Player Kill</th>
+                            <th>Ölüm</th>
+                            <th>Yürüme</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboard-body"></tbody>
+                </table>
+            </div>
+        </section>
 
         <section class="sec" id="builds">
             <h2 class="rv" data-k="buildsTitle"></h2>
@@ -88,7 +114,8 @@
                 <div class="rv">
                     <h2 data-k="dcTitle"></h2>
                     <p data-k="dcText"></p>
-                    <div class="dc-status" id="dc-status"><i class="dc-dot online"></i> <span>Sunucu durumu kontrol ediliyor...</span></div>
+                    <div class="dc-status" id="dc-status"><i class="dc-dot online"></i> <span>Sunucu durumu kontrol
+                            ediliyor...</span></div>
                     <a class="btn dc" data-dc data-k="dcBtn" href="#"></a>
                 </div>
                 <div class="chat dc-ui rv" id="chat"></div>
@@ -98,7 +125,8 @@
     <footer data-k="footer"></footer>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
+    <script type="module"
+        src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
     <script src="lib/ol.js"></script>
     <script src="lib/ol-contextmenu.iife.js"></script>
     <script src="lib/toastify-js.js"></script>
