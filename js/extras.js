@@ -81,26 +81,33 @@ const draw=f=>{const g=$('#hg');g.innerHTML='';H.forEach((h,i)=>{if(f&&h.season!
 s.addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){$$('[data-f]',s).forEach(x=>x.classList.toggle('on',x===b));draw(b.dataset.f);return}
 const f=e.target.closest('.hf');if(f){const h=H[+f.dataset.i];unlock('galeri');lb(`<img src="${h.img}" alt="" onerror="this.outerHTML='<p>🖼️ Görsel henüz eklenmedi: ${h.img}</p>'"><p><b>${h.title}</b><br>${h.cap||''}<br><small>${h.by} · ${h.season}</small></p>`)}})}
 
-const BC=X.boardCats||[];let B=X.board||[],live=false;
-if((B.length||X.boardEndpoint)&&M.length){
+const BC=X.boardCats||[];let B=[],msg='Veriler yükleniyor…';
+if(X.boardEndpoint&&M.length){
 const s=sec('board',['#hall','#videos','#map'],`<h2 class="rv">${X.boardTitle}</h2><p class="sub rv">${X.boardSub}</p><div class="bb rv"><div class="tick"><div class="tk" id="tk"></div></div><div class="btabs" id="btabs"></div><div class="brows" id="brows"></div><p class="bstar" id="bstar"></p><p class="bstar bsrc" id="bsrc"></p></div>`);
-let cur=0,tm,hov=false;
+let cur=0,tm,hov=false,stamp='';
 const fmt=v=>v.toLocaleString('tr-TR',{maximumFractionDigits:1}),top=b=>M[b.vals.indexOf(Math.max(...b.vals))].name,
-show=i=>{if(!B.length)return;cur=i%B.length;const b=B[cur],mxv=Math.max(...b.vals,1);$$('#btabs button').forEach((x,j)=>x.classList.toggle('on',j===cur));
-$('#brows').innerHTML=M.map((m,j)=>`<div class="br" style="--c:${vis(m.color)}"><span class="av">${m.name[0].toUpperCase()}</span><b>${m.name}</b><div class="bt"><i data-w="${b.vals[j]/mxv*100}"></i></div><em>${fmt(b.vals[j])}${b.unit||''}</em></div>`).join('');
+show=i=>{if(!B.length)return;cur=i%B.length;const b=B[cur],mxv=Math.max(...b.vals,1),ord=M.map((m,j)=>j);if(X.boardSort)ord.sort((a,c)=>b.vals[c]-b.vals[a]);
+$$('#btabs button').forEach((x,j)=>x.classList.toggle('on',j===cur));
+$('#brows').innerHTML=ord.map((j,n)=>{const m=M[j];return`<div class="br" style="--c:${vis(m.color)}"><span class="av">${X.boardSort?n+1:m.name[0].toUpperCase()}</span><b>${m.name}</b><div class="bt"><i data-w="${b.vals[j]/mxv*100}"></i></div><em>${fmt(b.vals[j])}${b.unit||''}</em></div>`}).join('');
 requestAnimationFrame(()=>requestAnimationFrame(()=>$$('.bt i',s).forEach(x=>x.style.width=x.dataset.w+'%')));
 $('#bstar').textContent=Math.max(...b.vals)>0?`⭐ ${b.icon} ${b.label} panosunda ${top(b)} öne çıkıyor. Herkesin katkısı değerli!`:''},
-paint=()=>{$('#btabs').innerHTML=B.map((b,i)=>`<button data-i="${i}">${b.icon} ${b.label}</button>`).join('');
+paint=()=>{
+if(!B.length){$('#btabs').innerHTML='';$('#tk').textContent='';$('#bstar').textContent='';$('#bsrc').textContent='';$('#brows').innerHTML=`<p class="bempty">${msg}</p>`;return}
+$('#btabs').innerHTML=B.map((b,i)=>`<button data-i="${i}">${b.icon} ${b.label}</button>`).join('');
 $('#tk').textContent=[...B,...B].filter(b=>Math.max(...b.vals)>0).map(b=>`${b.icon} ${b.label}: ${top(b)} öne çıkıyor`).join('   •   ');
-$('#bsrc').textContent=live?'Canlı veriler':'Örnek veriler gösteriliyor';show(0)},
+$('#bsrc').textContent='Canlı veriler'+stamp;show(0)},
 mk=pl=>{const mem=M.map(m=>pl.find(p=>p.name.toLowerCase()===m.name.toLowerCase())||{stats:{}});
 const o=BC.map(c=>{const re=new RegExp(c.match,'i');return{icon:c.icon,label:c.label,unit:c.unit||'',vals:mem.map(p=>Math.round(Object.entries(p.stats).reduce((a,[k,v])=>re.test(k)?a+v:a,0)/(c.div||1)*10)/10)}}).filter(c=>c.vals.some(v=>v>0));
 if(o.length)return o;const keys=[...new Set(pl.flatMap(p=>Object.keys(p.stats)))].slice(0,8);
 return keys.map(k=>({icon:'📊',label:k.split(/[.:]/).pop().replace(/_/g,' '),unit:'',vals:mem.map(p=>p.stats[k]||0)}))};
 s.addEventListener('click',e=>{const b=e.target.closest('#btabs button');if(b){show(+b.dataset.i);clearInterval(tm)}});
 s.addEventListener('mouseenter',()=>hov=true);s.addEventListener('mouseleave',()=>hov=false);
-paint();tm=setInterval(()=>{if(!hov&&document.visibilityState=='visible')show(cur+1)},6500);
-if(X.boardEndpoint)fetch(X.boardEndpoint).then(r=>r.json()).then(d=>{const b=d.players&&d.players.length?mk(d.players):[];if(b.length){B=b;live=true;paint()}}).catch(()=>{})}
+paint();tm=setInterval(()=>{if(!hov&&B.length&&document.visibilityState=='visible')show(cur+1)},6500);
+/* Sadece gerçek veri gösterilir. Veri yoksa sayı uydurulmaz, nedeni yazılır. */
+fetch(X.boardEndpoint).then(r=>r.json()).then(d=>{const b=d.players&&d.players.length?mk(d.players):[];
+if(b.length){B=b;if(d.updatedAt)stamp=' · son güncelleme '+new Date(d.updatedAt).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'})}
+else msg=d.ok===false?'İstatistik sunucusuna ulaşılamadı: '+esc(d.error||'bilinmeyen hata'):'Henüz istatistik gelmedi. Mod Gist’e veri gönderince burada görünecek.';
+paint()}).catch(()=>{msg='İstatistik sunucusuna ulaşılamadı. Sitenin Vercel’de yayında olduğundan ve /api/leaderboard adresinin açıldığından emin ol.';paint()})}
 
 if(X.faq&&X.faq.length)sec('sss',['#rules','#story','#map'],`<h2 class="rv">${X.faqTitle}</h2><div class="faq rv">${X.faq.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>`);
 /* ---------- Discord widget (sadece çevrimiçi üyeler) ve üye kartı temizliği ---------- */

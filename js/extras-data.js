@@ -35,10 +35,8 @@ boardCats:[
 {icon:'💀',label:'Ölüm',match:'deaths',div:1,unit:''},
 {icon:'👣',label:'Yürünen mesafe',match:'walk_one_cm',div:100000,unit:' km'},
 {icon:'🦘',label:'Zıplama',match:'jump',div:1,unit:''}],
-/* Canlı veri gelmezse gösterilen ÖRNEK değerler (sıra: Hozer, TRDOCTOR, Sunset, jinsei, Batu, gondorlu, zekiman) */
-board:[
-{icon:'⛏️',label:'Kazılan blok',unit:'',vals:[18400,9200,7100,5600,31200,12800,8800]},
-{icon:'⏱️',label:'Oyun süresi',unit:' sa',vals:[610,480,390,350,520,430,560]}],
+/* true yaparsan oyuncular değere göre sıralanır ve numara alır (klasik sıralama). false: herkes aynı sırada, yarışsız. */
+boardSort:false,
 
 faqTitle:'Sık sorulan sorular',
 faq:[['Nasıl katılırım?','Discord sunucumuza gel, bir yetkiliye yaz ve whitelist isteğini ilet.'],['Hangi sürüm?','Java Edition 1.21. Sürüm değişirse Discord’da duyururuz.'],['Mod var mı?','Sadece istatistik modu var, oynanışı değiştirmez.'],['Yapı yapabilir miyim?','Elbette! Büyük projelerden önce ekibe haber vermen yeterli.']]
