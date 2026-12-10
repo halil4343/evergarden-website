@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -15,23 +16,20 @@ const SORTS = [
   ["totalLivingEntitiesKilled", "Canlı öldürme"],
 ];
 
-const asNumber = (value) => Number.isFinite(Number(value)) ? Number(value) : 0;
-const formatInteger = (value) => new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 }).format(asNumber(value));
-const formatDistance = (centimeters) => `${new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 1 }).format(asNumber(centimeters) / 100)} m`;
+const asNumber = (value) =>
+  Number.isFinite(Number(value)) ? Number(value) : 0;
 
-async function readPlayerFile(file) {
-  let content = file.content;
-  if (file.truncated || typeof content !== "string") {
-    const response = await fetch(file.raw_url);
-    if (!response.ok) throw new Error(`Gist raw dosyası okunamadı: ${response.status}`);
-    content = await response.text();
-  }
-  const player = JSON.parse(content);
-  if (!player.uuid || !player.stats) return null;
-  return player;
-}
+const formatInteger = (value) =>
+  new Intl.NumberFormat("tr-TR", {
+    maximumFractionDigits: 0,
+  }).format(asNumber(value));
 
-export default function EvergardenLeaderboard({ gistId }) {
+const formatDistance = (centimeters) =>
+  `${new Intl.NumberFormat("tr-TR", {
+    maximumFractionDigits: 1,
+  }).format(asNumber(centimeters) / 100)} m`;
+
+export default function EvergardenLeaderboard() {
   const [players, setPlayers] = useState([]);
   const [sortBy, setSortBy] = useState("blocksMined");
   const [loading, setLoading] = useState(true);
@@ -39,36 +37,48 @@ export default function EvergardenLeaderboard({ gistId }) {
   const [updatedAt, setUpdatedAt] = useState(null);
 
   const refresh = useCallback(async (signal) => {
-    if (!gistId) {
-      setError("Evergarden Gist ID yapılandırılmamış.");
-      setLoading(false);
-      return;
-    }
-
     try {
       setError("");
-      const response = await fetch(`https://api.github.com/gists/${encodeURIComponent(gistId)}`, {
-        headers: { Accept: "application/vnd.github+json" },
+
+      const response = await fetch("/api/leaderboard", {
+        cache: "no-store",
         signal,
       });
-      if (!response.ok) throw new Error(`GitHub Gist API: HTTP ${response.status}`);
 
-      const gist = await response.json();
-      const files = Object.entries(gist.files ?? {}).filter(([name]) => /^player_[0-9a-f-]+\.json$/i.test(name));
-      const records = await Promise.all(files.map(([, file]) => readPlayerFile(file)));
-      setPlayers(records.filter(Boolean));
+      const data = await response.json();
+
+      if (!response.ok || !data.ok) {
+        throw new Error(data.error || `API hatası: ${response.status}`);
+      }
+
+      const records = (data.players || []).map((player) => ({
+        uuid: player.id,
+        playerName: player.name,
+        updatedAt: player.updatedAt,
+        stats: player.stats || {},
+      }));
+
+      setPlayers(records);
       setUpdatedAt(new Date());
     } catch (cause) {
-      if (cause.name !== "AbortError") setError(cause.message || "İstatistikler yüklenemedi.");
+      if (cause.name !== "AbortError") {
+        setError(cause.message || "İstatistikler yüklenemedi.");
+      }
     } finally {
       if (!signal?.aborted) setLoading(false);
     }
-  }, [gistId]);
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
+
     refresh(controller.signal);
-    const timer = window.setInterval(() => refresh(controller.signal), 60_000);
+
+    const timer = window.setInterval(
+      () => refresh(),
+      60_000
+    );
+
     return () => {
       controller.abort();
       window.clearInterval(timer);
@@ -76,29 +86,55 @@ export default function EvergardenLeaderboard({ gistId }) {
   }, [refresh]);
 
   const sortedPlayers = useMemo(() => {
-    return [...players].sort((a, b) => asNumber(b.stats?.[sortBy]) - asNumber(a.stats?.[sortBy]));
+    return [...players].sort(
+      (a, b) =>
+        asNumber(b.stats?.[sortBy]) -
+        asNumber(a.stats?.[sortBy])
+    );
   }, [players, sortBy]);
 
   return (
     <section className="eg-leaderboard">
       <div className="eg-leaderboard__heading">
         <div>
-          <p className="eg-leaderboard__eyebrow">EVERGARDEN SMP</p>
+          <p className="eg-leaderboard__eyebrow">
+            EVERGARDEN SMP
+          </p>
           <h2>Oyuncu İstatistikleri</h2>
-          <p className="eg-leaderboard__description">Realms oyuncularının güncel istatistikleri</p>
+          <p className="eg-leaderboard__description">
+            Realms oyuncularının güncel istatistikleri
+          </p>
         </div>
+
         <label className="eg-leaderboard__sort">
           <span>Sıralama</span>
-          <select value={sortBy} onChange={(event) => setSortBy(event.target.value)}>
-            {SORTS.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+          <select
+            value={sortBy}
+            onChange={(event) => setSortBy(event.target.value)}
+          >
+            {SORTS.map(([key, label]) => (
+              <option key={key} value={key}>
+                {label}
+              </option>
+            ))}
           </select>
         </label>
       </div>
 
-      {loading && <p className="eg-leaderboard__message">İstatistikler yükleniyor...</p>}
-      {error && <p className="eg-leaderboard__error">{error}</p>}
+      {loading && (
+        <p className="eg-leaderboard__message">
+          İstatistikler yükleniyor...
+        </p>
+      )}
+
+      {error && (
+        <p className="eg-leaderboard__error">{error}</p>
+      )}
+
       {!loading && !error && sortedPlayers.length === 0 && (
-        <p className="eg-leaderboard__message">Henüz veri yok. Oyuncular oyunda /syncstats komutunu kullanmalı.</p>
+        <p className="eg-leaderboard__message">
+          Henüz istatistik gelmedi. Oyuncular /syncstats kullanmalı.
+        </p>
       )}
 
       {sortedPlayers.length > 0 && (
@@ -119,13 +155,17 @@ export default function EvergardenLeaderboard({ gistId }) {
                 <th>Öldürme</th>
               </tr>
             </thead>
+
             <tbody>
               {sortedPlayers.map((player, index) => {
-                const stats = player.stats ?? {};
+                const stats = player.stats || {};
+
                 return (
                   <tr key={player.uuid}>
                     <td>{index + 1}</td>
-                    <td className="eg-leaderboard__player">{player.playerName || player.uuid.slice(0, 8)}</td>
+                    <td className="eg-leaderboard__player">
+                      {player.playerName || player.uuid}
+                    </td>
                     <td>{formatInteger(stats.blocksMined)}</td>
                     <td>{formatInteger(stats.blocksPlacedEstimate)}</td>
                     <td>{asNumber(stats.playTimeHours).toFixed(1)}</td>
@@ -144,13 +184,23 @@ export default function EvergardenLeaderboard({ gistId }) {
       )}
 
       <p className="eg-leaderboard__footnote">
-        * Yerleştirilen blok, BlockItem kullanım istatistiğinden; hasat, belirli tarım ürünlerinin toplanma
-        istatistiklerinden hesaplanan tahminlerdir. Vanilla bunlar için ayrı ve kesin sayaç sağlamaz.
+        * Yerleştirilen blok ve hasat değerleri tahminidir.
       </p>
+
       <div className="eg-leaderboard__footer">
         <span>{players.length} oyuncu kaydı</span>
-        <span>{updatedAt ? `Son kontrol: ${updatedAt.toLocaleTimeString("tr-TR")}` : ""}</span>
-        <button type="button" onClick={() => refresh()} disabled={loading}>Yenile</button>
+        <span>
+          {updatedAt
+            ? `Son kontrol: ${updatedAt.toLocaleTimeString("tr-TR")}`
+            : ""}
+        </span>
+        <button
+          type="button"
+          onClick={() => refresh()}
+          disabled={loading}
+        >
+          Yenile
+        </button>
       </div>
     </section>
   );
