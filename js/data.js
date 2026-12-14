@@ -26,7 +26,8 @@ const SITE = {
    dcTitle: 'Discord’a katıl',
    dcText: 'Ekiple sohbet et, Duyurulardan ilk sen haberdar ol, seride görmek istedigin şeyleri paylaş, yeni arkadaşlar edin, aramıza katılma şansına sahip ol',
    dcBtn: '💬 Discord’a katıl', chatChannel: '#genel',
-   footer: 'Evergarden ekibi tarafından 💚 ile yapıldı'
+   footer: 'Evergarden ekibi tarafından 💚 ile yapıldı',
+   apiBase: 'https://evergarden-website.vercel.app',
 };
 
 /* [sayı, sonuna eklenen işaret, yazı] */

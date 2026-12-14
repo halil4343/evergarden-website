@@ -1,166 +1,186 @@
+/* Evergarden SMP oyuncu istatistik tablosu: /api/leaderboard verisini #leaderboard bölümüne çizer.
+   Bir sorun olursa nedenini sayfanın üstünde (kırmızı yazıyla) gösterir.
+   Siteyi yerelde (Live Server / file://) açıyorsan data.js içindeki SITE nesnesine canlı adresini ekle:
+       apiBase:'https://SITEN.vercel.app'
+   Vercel'de yayındayken apiBase gerekmez. */
+(() => {
+    const REFRESH_INTERVAL = 60_000;
+    const BASE = String(
+        window.EVERGARDEN_API_BASE ||
+        (typeof SITE !== "undefined" && SITE.apiBase) || ""
+    ).replace(/\/$/, "");
+    const API_URL = `${BASE}/api/leaderboard`;
+    const IS_LOCAL =
+        location.protocol === "file:" ||
+        ["localhost", "127.0.0.1", ""].includes(location.hostname);
 
-const API_URL = "/api/leaderboard";
+    const ids = {
+        loading: "leaderboard-loading",
+        error: "leaderboard-error",
+        empty: "leaderboard-empty",
+        container: "leaderboard-table-container",
+        body: "leaderboard-body",
+        sort: "leaderboard-sort",
+        count: "leaderboard-count",
+        updated: "leaderboard-updated",
+        refresh: "leaderboard-refresh",
+    };
+    const elements = {};
+    const missing = [];
+    for (const [key, id] of Object.entries(ids)) {
+        elements[key] = document.getElementById(id);
+        if (!elements[key]) missing.push(id);
+    }
+    if (missing.length) {
+        console.error("[Evergarden] Leaderboard HTML elemanları bulunamadı:", missing.join(", "));
+        return;
+    }
 
-const SORTS = {
-    blocksMined: "Kazılan blok",
-    blocksPlacedEstimate: "Yerleştirilen blok",
-    playTimeHours: "Oyun saati",
-    walkCm: "Yürüyüş",
-    elytraCm: "Elytra",
-    horseCm: "At",
-    cropItemsPickedUpEstimate: "Hasat",
-    deaths: "Ölüm",
-    totalLivingEntitiesKilled: "Öldürme",
-};
+    let players = [];
+    let sortBy = "blocksMined";
+    let isLoading = false;
 
-const number = (value) =>
-    Number.isFinite(Number(value)) ? Number(value) : 0;
+    const number = (value) => (Number.isFinite(Number(value)) ? Number(value) : 0);
+    const integer = (value) =>
+        new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 }).format(number(value));
+    const decimal = (value) =>
+        new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 1 }).format(number(value));
+    /* Santimetreyi okunur hale getirir: 1000 m üstü km olarak gösterilir */
+    const distance = (cm) => {
+        const meters = number(cm) / 100;
+        return meters >= 1000 ? `${decimal(meters / 1000)} km` : `${decimal(meters)} m`;
+    };
+    const escapeHTML = (value) =>
+        String(value).replace(/[&<>"']/g, (character) => ({
+            "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+        })[character]);
+    const cssColor = (value) => (/^#[0-9a-f]{3,8}$/i.test(value || "") ? value : "");
 
-const integer = (value) =>
-    new Intl.NumberFormat("tr-TR", {
-        maximumFractionDigits: 0,
-    }).format(number(value));
+    /* Ekip üyesiyle eşleşirse oyuncunun yanına üye rengini koyar (members.js'te mc: oyun içi ad) */
+    const memberOf = (name) =>
+        (typeof MEMBERS !== "undefined" ? MEMBERS : []).find(
+            (m) => String(m.mc || m.name).toLowerCase() === String(name).toLowerCase()
+        );
 
-const distance = (value) =>
-    `${new Intl.NumberFormat("tr-TR", {
-        maximumFractionDigits: 1,
-    }).format(number(value) / 100)} m`;
+    function render() {
+        const sorted = [...players].sort(
+            (a, b) => number(b.stats?.[sortBy]) - number(a.stats?.[sortBy])
+        );
 
-let players = [];
-let sortBy = "blocksMined";
+        elements.body.innerHTML = sorted.map((player, index) => {
+            const stats = player.stats || {};
+            const member = memberOf(player.name);
+            const color = cssColor(member && member.color);
+            const dot = color ? `<span class="eg-dot" style="--c:${color}"></span>` : "";
 
-function renderLeaderboard() {
-    const root = document.getElementById("leaderboard-content");
-    if (!root) return;
+            return `
+        <tr>
+          <td>${index + 1}</td>
+          <td class="eg-leaderboard__player">${dot}${escapeHTML(player.name || "Unknown")}</td>
+          <td>${integer(stats.blocksMined)}</td>
+          <td>${integer(stats.blocksPlacedEstimate)}</td>
+          <td>${decimal(stats.playTimeHours)}</td>
+          <td>${distance(stats.walkCm)}</td>
+          <td>${distance(stats.elytraCm)}</td>
+          <td>${distance(stats.horseCm)}</td>
+          <td>${integer(stats.cropItemsPickedUpEstimate)}</td>
+          <td>${integer(stats.deaths)}</td>
+          <td>${integer(stats.totalLivingEntitiesKilled)}</td>
+        </tr>`;
+        }).join("");
 
-    const sorted = [...players].sort(
-        (a, b) => number(b.stats?.[sortBy]) - number(a.stats?.[sortBy])
-    );
+        elements.count.textContent = `${players.length} oyuncu kaydı`;
+        elements.container.hidden = players.length === 0;
+        elements.empty.hidden = players.length !== 0;
+    }
 
-    root.innerHTML = `
-    <div class="lb-heading">
-      <div>
-        <p class="lb-eyebrow">EVERGARDEN SMP</p>
-        <h2>Oyuncu İstatistikleri</h2>
-        <p class="lb-description">Realms oyuncularının güncel istatistikleri</p>
-      </div>
+    /* API cevabını okur; HTML/404/hatalı cevapları anlaşılır bir hata mesajına çevirir */
+    async function fetchLeaderboard() {
+        let response;
+        try {
+            response = await fetch(API_URL, {
+                method: "GET",
+                cache: "no-store",
+                headers: { Accept: "application/json" },
+            });
+        } catch (error) {
+            throw new Error(
+                `${API_URL} adresine ulaşılamadı (${error.message}). ` +
+                (IS_LOCAL
+                    ? "Siteyi yerelde açtıysan data.js içindeki SITE nesnesine apiBase:'https://SITEN.vercel.app' ekle."
+                    : "İnternet bağlantını ve Vercel yayınını kontrol et.")
+            );
+        }
 
-      <label class="lb-sort">
-        Sıralama
-        <select id="lb-sort">
-          ${Object.entries(SORTS).map(([key, label]) =>
-        `<option value="${key}" ${sortBy === key ? "selected" : ""}>${label}</option>`
-    ).join("")}
-        </select>
-      </label>
-    </div>
+        const text = await response.text();
+        let data;
+        try {
+            data = JSON.parse(text);
+        } catch (error) {
+            const preview = text.replace(/\s+/g, " ").slice(0, 80);
+            throw new Error(
+                `${API_URL} JSON döndürmedi (HTTP ${response.status}). ` +
+                (IS_LOCAL
+                    ? "Siteyi yerelde açtıysan /api çalışmaz; data.js içindeki SITE nesnesine apiBase:'https://SITEN.vercel.app' ekle. "
+                    : "api/leaderboard.js dosyası Vercel'e yüklenmiş mi? ") +
+                `Gelen: ${preview}`
+            );
+        }
 
-    <div class="lb-table-wrap">
-      <table class="lb-table">
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Oyuncu</th>
-            <th>Kazılan</th>
-            <th>Yerleştirilen*</th>
-            <th>Oyun saati</th>
-            <th>Yürüyüş</th>
-            <th>Elytra</th>
-            <th>At</th>
-            <th>Hasat*</th>
-            <th>Ölüm</th>
-            <th>Öldürme</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${sorted.map((player, index) => {
-        const s = player.stats || {};
-        return `
-              <tr>
-                <td>${index + 1}</td>
-                <td class="lb-player">${escapeHTML(player.name || "Unknown")}</td>
-                <td>${integer(s.blocksMined)}</td>
-                <td>${integer(s.blocksPlacedEstimate)}</td>
-                <td>${number(s.playTimeHours).toFixed(1)}</td>
-                <td>${distance(s.walkCm)}</td>
-                <td>${distance(s.elytraCm)}</td>
-                <td>${distance(s.horseCm)}</td>
-                <td>${integer(s.cropItemsPickedUpEstimate)}</td>
-                <td>${integer(s.deaths)}</td>
-                <td>${integer(s.totalLivingEntitiesKilled)}</td>
-              </tr>
-            `;
-    }).join("")}
-        </tbody>
-      </table>
-    </div>
+        if (!response.ok || !data.ok) {
+            throw new Error(data.error || `API hatası: HTTP ${response.status}`);
+        }
+        if (!Array.isArray(data.players)) {
+            throw new Error("API oyuncu listesi döndürmedi.");
+        }
+        return data;
+    }
 
-    <p class="lb-footnote">
-      * Yerleştirilen blok ve hasat değerleri tahminidir.
-    </p>
+    async function loadLeaderboard() {
+        if (isLoading) return;
 
-    <div class="lb-footer">
-      <span>${players.length} oyuncu kaydı</span>
-      <span id="lb-updated"></span>
-      <button id="lb-refresh" type="button">Yenile</button>
-    </div>
-  `;
+        isLoading = true;
+        elements.refresh.disabled = true;
+        elements.loading.hidden = false;
+        elements.error.hidden = true;
 
-    document.getElementById("lb-sort").addEventListener("change", (event) => {
+        try {
+            const data = await fetchLeaderboard();
+
+            players = data.players.map((player) => ({
+                id: player.id,
+                name: player.name,
+                updatedAt: player.updatedAt,
+                stats: player.stats || {},
+            }));
+
+            render();
+
+            const check = new Date().toLocaleTimeString("tr-TR");
+            const fresh = data.updatedAt
+                ? ` · Veri: ${new Date(data.updatedAt).toLocaleString("tr-TR", { dateStyle: "short", timeStyle: "short" })}`
+                : "";
+            elements.updated.textContent = `Son kontrol: ${check}${fresh}`;
+
+            console.log(`[Evergarden] ${players.length} oyuncu yüklendi.`, players);
+        } catch (error) {
+            console.error("[Evergarden Leaderboard]", error);
+            elements.error.textContent = `İstatistikler yüklenemedi: ${error.message}`;
+            elements.error.hidden = false;
+        } finally {
+            elements.loading.hidden = true;
+            elements.refresh.disabled = false;
+            isLoading = false;
+        }
+    }
+
+    elements.sort.addEventListener("change", (event) => {
         sortBy = event.target.value;
-        renderLeaderboard();
+        render();
     });
 
-    document.getElementById("lb-refresh").addEventListener("click", loadLeaderboard);
+    elements.refresh.addEventListener("click", loadLeaderboard);
 
-    document.getElementById("lb-updated").textContent =
-        `Son güncelleme: ${new Date().toLocaleTimeString("tr-TR")}`;
-}
-
-function escapeHTML(value) {
-    return String(value).replace(/[&<>"']/g, (char) => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;",
-    })[char]);
-}
-
-async function loadLeaderboard() {
-    const root = document.getElementById("leaderboard-content");
-    if (!root) return;
-
-    root.innerHTML = `<p class="lb-message">İstatistikler yükleniyor...</p>`;
-
-    try {
-        const response = await fetch(`${API_URL}?t=${Date.now()}`, {
-            cache: "no-store",
-            headers: { Accept: "application/json" },
-        });
-
-        if (!response.ok) {
-            throw new Error(`API hatası: HTTP ${response.status}`);
-        }
-
-        const data = await response.json();
-
-        if (!data.ok || !Array.isArray(data.players)) {
-            throw new Error("API geçerli oyuncu listesi döndürmedi.");
-        }
-
-        players = data.players;
-        renderLeaderboard();
-    } catch (error) {
-        console.error("[Evergarden Leaderboard]", error);
-        root.innerHTML = `
-      <p class="lb-error">
-        Leaderboard yüklenemedi: ${escapeHTML(error.message)}
-      </p>
-      <button id="lb-retry" type="button">Tekrar dene</button>
-    `;
-        document.getElementById("lb-retry").addEventListener("click", loadLeaderboard);
-    }
-}
-
-document.addEventListener("DOMContentLoaded", loadLeaderboard);
+    loadLeaderboard();
+    window.setInterval(loadLeaderboard, REFRESH_INTERVAL);
+})();

@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="lib/toastify-js.min.css">
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/extras.css">
+    <link rel="stylesheet" href="css/leaderboard.css">
 </head>
 
 <body>
@@ -46,32 +47,75 @@
             <p class="sub rv" data-k="crewSub"></p>
         </section>
         <div id="crew"></div>
-        <section class="sec" id="leaderboard">
-            <h2>PLAYER LEADERBOARD</h2>
-            <p class="sub">Evergarden oyuncularının oyun içi istatistikleri.</p>
 
-            <div id="leaderboard-status" class="card">
-                İstatistikler yükleniyor...
+        <section class="eg-leaderboard" id="leaderboard">
+            <div class="eg-leaderboard__heading">
+                <div>
+                    <p class="eg-leaderboard__eyebrow">EVERGARDEN SMP</p>
+                    <h2>Oyuncu İstatistikleri</h2>
+                    <p class="eg-leaderboard__description">
+                        Realms oyuncularının güncel istatistikleri
+                    </p>
+                </div>
+
+                <label class="eg-leaderboard__sort">
+                    <span>Sıralama</span>
+                    <select id="leaderboard-sort">
+                        <option value="blocksMined">Kazılan blok</option>
+                        <option value="blocksPlacedEstimate">Yerleştirilen blok (tahmin)</option>
+                        <option value="playTimeHours">Oyun saati</option>
+                        <option value="walkCm">Yürüyüş</option>
+                        <option value="elytraCm">Elytra</option>
+                        <option value="horseCm">At</option>
+                        <option value="cropItemsPickedUpEstimate">Hasat ürünü (tahmin)</option>
+                        <option value="deaths">Ölüm</option>
+                        <option value="totalLivingEntitiesKilled">Canlı öldürme</option>
+                    </select>
+                </label>
             </div>
 
-            <div class="leaderboard-wrap">
-                <table class="leaderboard-table">
+            <p id="leaderboard-loading" class="eg-leaderboard__message">
+                İstatistikler yükleniyor...
+            </p>
+
+            <p id="leaderboard-error" class="eg-leaderboard__error" hidden></p>
+
+            <div id="leaderboard-table-container" class="eg-leaderboard__table-wrap" hidden>
+                <table class="eg-leaderboard__table">
                     <thead>
                         <tr>
                             <th>#</th>
                             <th>Oyuncu</th>
-                            <th>Blok Kırma</th>
-                            <th>Oyun Süresi</th>
-                            <th>Mob Kill</th>
-                            <th>Player Kill</th>
+                            <th>Kazılan</th>
+                            <th>Yerleştirilen*</th>
+                            <th>Oyun saati</th>
+                            <th>Yürüyüş</th>
+                            <th>Elytra</th>
+                            <th>At</th>
+                            <th>Hasat*</th>
                             <th>Ölüm</th>
-                            <th>Yürüme</th>
+                            <th>Öldürme</th>
                         </tr>
                     </thead>
                     <tbody id="leaderboard-body"></tbody>
                 </table>
             </div>
+
+            <p id="leaderboard-empty" class="eg-leaderboard__message" hidden>
+                Henüz istatistik gelmedi. Oyuncular /syncstats kullanmalı.
+            </p>
+
+            <p class="eg-leaderboard__footnote">
+                * Yerleştirilen blok ve hasat değerleri tahminidir.
+            </p>
+
+            <div class="eg-leaderboard__footer">
+                <span id="leaderboard-count">0 oyuncu kaydı</span>
+                <span id="leaderboard-updated"></span>
+                <button id="leaderboard-refresh" type="button">Yenile</button>
+            </div>
         </section>
+
 
         <section class="sec" id="builds">
             <h2 class="rv" data-k="buildsTitle"></h2>
@@ -143,7 +187,8 @@
     <script src="js/extras-data.js"></script>
     <script src="js/emotes.js"></script>
     <script src="js/extras.js"></script>
-    <script src="/js/leaderboard.js?v=2"></script>
+
+    <script src="js/leaderboard.js?v=3"></script>
 </body>
 
 </html>

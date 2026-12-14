@@ -1,0 +1,176 @@
+/* Evergarden SMP: oyuncu istatistik tablosu.
+   Görünüm EvergardenLeaderboard.css ile aynı; siteye oturması için sadece yerleşim ve h2 düzeltmeleri eklendi.
+   Renkleri değiştirmek için --eg-* değişkenlerini kullan. */
+.eg-leaderboard {
+    width: min(1200px, calc(100% - 12vw));
+    margin: 70px auto;
+    color: var(--eg-text, #edf3e9);
+    background: var(--eg-panel, rgba(24, 37, 29, 0.94));
+    border: 1px solid var(--eg-border, rgba(151, 183, 145, 0.22));
+    border-radius: 18px;
+    padding: clamp(16px, 3vw, 28px);
+    box-sizing: border-box;
+    box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.6);
+}
+
+.eg-leaderboard__heading,
+.eg-leaderboard__footer {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.eg-leaderboard__eyebrow {
+    margin: 0 0 6px;
+    color: var(--eg-accent, #a9c58b);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+}
+
+/* Sitenin genel h2 stilini (alt çizgi, gölge, piksel yazı tipi) bu panelde kapat */
+.eg-leaderboard h2 {
+    margin: 0;
+    font-family: 'Nunito', system-ui, sans-serif;
+    font-weight: 800;
+    font-size: clamp(22px, 3vw, 30px);
+    line-height: 1.2;
+    color: inherit;
+    text-shadow: none;
+    -webkit-text-stroke: 0;
+}
+
+.eg-leaderboard h2::after {
+    display: none;
+}
+
+.eg-leaderboard__description,
+.eg-leaderboard__footnote,
+.eg-leaderboard__footer {
+    color: var(--eg-muted, #aab9a7);
+    font-size: 13px;
+}
+
+.eg-leaderboard__description {
+    margin: 8px 0 0;
+}
+
+.eg-leaderboard__sort {
+    display: grid;
+    gap: 6px;
+    min-width: 180px;
+    color: var(--eg-muted, #aab9a7);
+    font-size: 12px;
+}
+
+.eg-leaderboard__sort select,
+.eg-leaderboard__footer button {
+    border: 1px solid var(--eg-border, rgba(151, 183, 145, 0.3));
+    border-radius: 9px;
+    background: var(--eg-control, #26392d);
+    color: #edf3e9;
+    padding: 9px 11px;
+    font: inherit;
+}
+
+.eg-leaderboard__table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    margin-top: 22px;
+}
+
+.eg-leaderboard__table {
+    width: 100%;
+    min-width: 920px;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+}
+
+.eg-leaderboard__table th,
+.eg-leaderboard__table td {
+    padding: 12px 10px;
+    border-bottom: 1px solid var(--eg-border, rgba(151, 183, 145, 0.14));
+    text-align: right;
+    white-space: nowrap;
+    color: inherit;
+    background: none;
+}
+
+.eg-leaderboard__table th {
+    color: var(--eg-muted, #aab9a7);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.eg-leaderboard__table th:nth-child(1),
+.eg-leaderboard__table td:nth-child(1),
+.eg-leaderboard__table th:nth-child(2),
+.eg-leaderboard__table td:nth-child(2) {
+    text-align: left;
+}
+
+.eg-leaderboard__player {
+    font-weight: 750;
+}
+
+/* Oyuncunun ekipteki rengi (members.js'teki mc: alanı eşleşirse görünür) */
+.eg-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 8px;
+    border-radius: 2px;
+    vertical-align: middle;
+    background: var(--c, #a9c58b);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+.eg-leaderboard__message,
+.eg-leaderboard__error {
+    margin-top: 22px;
+}
+
+.eg-leaderboard__error {
+    color: #f2a09a;
+    line-height: 1.55;
+    word-break: break-word;
+}
+
+.eg-leaderboard__footnote {
+    line-height: 1.6;
+    margin: 14px 0;
+}
+
+.eg-leaderboard__footer {
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.eg-leaderboard__footer button {
+    cursor: pointer;
+}
+
+.eg-leaderboard__footer button:disabled {
+    opacity: 0.55;
+    cursor: wait;
+}
+
+.eg-leaderboard [hidden] {
+    display: none !important;
+}
+
+@media (max-width: 640px) {
+    .eg-leaderboard {
+        width: calc(100% - 24px);
+    }
+
+    .eg-leaderboard__heading {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .eg-leaderboard__sort {
+        min-width: 0;
+    }
+}
